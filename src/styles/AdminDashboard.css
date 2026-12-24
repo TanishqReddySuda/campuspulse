@@ -235,6 +235,8 @@
   font-size: 12px;
   cursor: pointer;
   outline: none;
+  max-width: 190px;
+  margin-top: 6px;
 }
 
 .admin-issues td select:focus {

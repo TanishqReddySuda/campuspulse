@@ -359,3 +359,17 @@ tbody tr:last-child td {
     padding: 15px;
   }
 }
+.student-issue-title-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #2563eb;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.student-issue-title-button:hover {
+  text-decoration: underline;
+}

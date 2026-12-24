@@ -31,12 +31,13 @@ function AdminDashboard() {
   description,
   category,
   status,
+  assigned_department,
   created_at,
   user_id,
-  profiles (
-    full_name,
-    email
-  )
+ profiles!issues_user_id_fkey (
+  full_name,
+  email
+)
 `)      .order("created_at", { ascending: false });
 
     if (error) {
@@ -74,6 +75,25 @@ function AdminDashboard() {
     prevIssues.map((issue) =>
       issue.id === issueId
         ? { ...issue, status: newStatus }
+        : issue
+    )
+  );
+}
+async function handleDepartmentChange(issueId, department) {
+  const { error } = await supabase
+    .from("issues")
+    .update({ assigned_department: department || null })
+    .eq("id", issueId);
+
+  if (error) {
+    alert("Failed to update department.");
+    return;
+  }
+
+  setIssues((prevIssues) =>
+    prevIssues.map((issue) =>
+      issue.id === issueId
+        ? { ...issue, assigned_department: department || null }
         : issue
     )
   );
@@ -231,7 +251,28 @@ if (selectedIssueId) {
                   {issue.title}
                 </button>
               </td>
-              <td>{issue.category}</td>
+              <td>
+  <div>
+  <strong>{issue.category}</strong>
+  <small style={{ display: "block", color: "#8995a8" }}>
+    Assign Department
+  </small>
+</div>
+  <select
+    value={issue.assigned_department || ""}
+    onChange={(e) =>
+      handleDepartmentChange(issue.id, e.target.value)
+    }
+  >
+    <option value="">Unassigned</option>
+    <option value="IT Department">IT Department</option>
+    <option value="Electrical Maintenance">Electrical Maintenance</option>
+    <option value="Plumbing & Sanitation">Plumbing & Sanitation</option>
+    <option value="Hostel Administration">Hostel Administration</option>
+    <option value="Housekeeping">Housekeeping</option>
+    <option value="General Administration">General Administration</option>
+  </select>
+</td>
              <td>
   <strong>{issue.profiles?.full_name || "Unknown Student"}</strong>
   <br />

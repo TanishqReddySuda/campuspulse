@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import ReportIssue from "./ReportIssue";
+import StudentIssueDetails from "./StudentIssueDetails";
 import {
   ClipboardList,
   Clock3,
@@ -23,6 +24,7 @@ function Dashboard({ session }) {
       const [profile, setProfile] = useState(null);
       const [showReportForm, setShowReportForm] = useState(false);
       const [issuesRefresh, setIssuesRefresh] = useState(0);
+      const [selectedIssueId, setSelectedIssueId] = useState(null);
   useEffect(() => {
     async function fetchProfile() {
       const { data, error } = await supabase
@@ -47,8 +49,7 @@ function Dashboard({ session }) {
 
       const { data, error } = await supabase
         .from("issues")
-        .select("id, title, category, status, created_at")
-        .eq("user_id", session.user.id)
+        .select("id, title, category, status, assigned_department, created_at")        .eq("user_id", session.user.id)
         .order("created_at", { ascending: false });
 
       if (error) {
@@ -92,6 +93,17 @@ function Dashboard({ session }) {
       color: "green",
     },
   ];
+
+if (selectedIssueId) {
+  return (
+    <StudentIssueDetails
+      issueId={selectedIssueId}
+      session={session}
+      onBack={() => setSelectedIssueId(null)}
+    />
+  );
+}
+
   return (
     <div className="app-layout">
       <Sidebar
@@ -175,22 +187,23 @@ function Dashboard({ session }) {
             <table>
               <thead>
                 <tr>
-                  <th>ISSUE</th>
-                  <th>CATEGORY</th>
-                  <th>DATE</th>
-                  <th>STATUS</th>
-                  <th></th>
+                 <th>ISSUE</th>
+                 <th>CATEGORY</th>
+                 <th>DEPARTMENT</th>
+                 <th>DATE</th>
+                 <th>STATUS</th>
+                 <th></th>
                 </tr>
               </thead>
 
               <tbody>
                 {issuesLoading ? (
   <tr>
-    <td colSpan="5">Loading issues...</td>
+    <td colSpan="6">Loading issues...</td>
   </tr>
 ) : realIssues.length === 0 ? (
   <tr>
-    <td colSpan="5">No issues reported yet.</td>
+    <td colSpan="6">No issues reported yet.</td>
   </tr>
 ) : realIssues.map((issue) => {
   const categoryIcons = {
@@ -215,13 +228,23 @@ function Dashboard({ session }) {
                           </div>
 
                           <div>
-                            <strong>{issue.title}</strong>
+                            <button
+                              className="student-issue-title-button"
+                              onClick={() => setSelectedIssueId(issue.id)}
+                            >
+                              {issue.title}
+                            </button>
                             <span>{issue.id}</span>
                           </div>
                         </div>
                       </td>
 
                       <td>{issue.category}</td>
+
+                      <td>
+                        {issue.assigned_department || "Not assigned"}
+                      </td>
+
                       <td>{formattedDate}</td>
 
                       <td>

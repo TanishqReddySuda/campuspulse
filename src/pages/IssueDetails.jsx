@@ -15,6 +15,7 @@ function IssueDetails({ issueId, onBack }) {
           description,
           category,
           status,
+          assigned_department,
           created_at,
           profiles (
             full_name,
@@ -47,6 +48,10 @@ function IssueDetails({ issueId, onBack }) {
 
     <p><strong>Category:</strong> {issue.category}</p>
     <p><strong>Status:</strong> {issue.status}</p>
+    <p>
+      <strong>Assigned Department:</strong>{" "}
+      {issue.assigned_department || "Not assigned yet"}
+   </p>
     <p><strong>Reported by:</strong> {issue.profiles?.full_name || "Unknown Student"}</p>
     <p><strong>Email:</strong> {issue.profiles?.email || "No email available"}</p>
     <p>

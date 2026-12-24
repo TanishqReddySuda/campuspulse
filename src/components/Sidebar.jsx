@@ -6,11 +6,20 @@ import {
   Settings,
   CircleHelp,
   GraduationCap,
+  LogOut,
 } from "lucide-react";
-
+import { supabase } from "../lib/supabase";
 import "../styles/Sidebar.css";
 
-function Sidebar() {
+function Sidebar({ profile }) {
+  async function handleLogout() {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      console.error("Logout failed:", error.message);
+    }
+  }
+
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -56,12 +65,20 @@ function Sidebar() {
       </div>
 
       <div className="sidebar-footer">
-        <div className="user-avatar">T</div>
-
+        <div className="user-avatar">
+            {profile?.full_name?.charAt(0).toUpperCase() || "S"}
+</div>
         <div className="user-details">
-          <strong>Student User</strong>
-          <span>Student Account</span>
+           <strong>{profile?.full_name || "Student"}</strong>
+          <span>{profile?.email || "Student Account"}</span>
         </div>
+        <button
+    className="logout-button"
+    onClick={handleLogout}
+    title="Logout"
+  >
+    <LogOut size={18} />
+  </button>
       </div>
     </aside>
   );

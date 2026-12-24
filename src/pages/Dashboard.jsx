@@ -1,4 +1,5 @@
-
+import { useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
 import {
   ClipboardList,
   Clock3,
@@ -81,10 +82,30 @@ const statistics = [
   },
 ];
 
-function Dashboard() {
+function Dashboard({ session }) {
+      const [profile, setProfile] = useState(null);
+
+  useEffect(() => {
+    async function fetchProfile() {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("full_name, email, role")
+        .eq("id", session.user.id)
+        .single();
+
+      if (error) {
+        console.error("Error fetching profile:", error.message);
+        return;
+      }
+
+      setProfile(data);
+    }
+
+    fetchProfile();
+  }, [session.user.id]);
   return (
     <div className="app-layout">
-      <Sidebar />
+      <Sidebar profile={profile} />
 
       <main className="dashboard-main">
         <header className="topbar">
@@ -101,8 +122,7 @@ function Dashboard() {
 
         <section className="welcome-section">
           <div>
-            <h1>Welcome back, Student! 👋</h1>
-            <p>
+            <h1>Welcome back, {profile?.full_name || "Student"}! 👋</h1>            <p>
               Here's what's happening with your campus reports today.
             </p>
           </div>

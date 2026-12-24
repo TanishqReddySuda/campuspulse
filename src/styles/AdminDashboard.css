@@ -12,6 +12,7 @@
   padding: 28px 20px;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
 }
 
 .admin-brand {
@@ -37,6 +38,7 @@
 }
 
 .admin-sidebar nav a,
+.admin-sidebar nav button,
 .admin-sidebar > button {
   display: flex;
   align-items: center;
@@ -49,9 +51,13 @@
   border-radius: 8px;
   font-size: 14px;
   cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
 }
 
 .admin-sidebar nav a:hover,
+.admin-sidebar nav button:hover,
 .admin-sidebar > button:hover {
   background: #29364d;
   color: white;
@@ -185,9 +191,10 @@
 
   .admin-brand div,
   .admin-sidebar nav a,
+  .admin-sidebar nav button,
   .admin-sidebar > button {
     font-size: 0;
-  }
+}
 
   .admin-main {
     padding: 20px 12px;
@@ -232,4 +239,18 @@
 
 .admin-issues td select:focus {
   border-color: #2563eb;
+}
+.issue-title-button {
+  background: #2563eb !important;
+  color: white !important;
+  border: none !important;
+  padding: 10px 16px !important;
+  border-radius: 8px !important;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.issue-title-button:hover {
+  background: #1d4ed8 !important;
 }

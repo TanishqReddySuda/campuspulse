@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "../lib/supabase";
 import "../styles/AdminDashboard.css";
+import IssueDetails from "./IssueDetails";
+import "../styles/IssueDetails.css";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -16,6 +18,9 @@ function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [selectedIssueId, setSelectedIssueId] = useState(null);
+  const [showAllIssues, setShowAllIssues] = useState(false);
+  const issuesSectionRef = useRef(null);
   useEffect(() => {
   async function fetchIssues() {
     const { data, error } = await supabase
@@ -88,7 +93,14 @@ const filteredIssues = issues.filter((issue) => {
   return matchesSearch && matchesStatus;
 });
 
-
+if (selectedIssueId) {
+  return (
+    <IssueDetails
+      issueId={selectedIssueId}
+      onBack={() => setSelectedIssueId(null)}
+    />
+  );
+}
 
   return (
     <div className="admin-layout">
@@ -102,15 +114,17 @@ const filteredIssues = issues.filter((issue) => {
         </div>
 
         <nav>
-          <a href="#dashboard">
+          <button onClick={() => setShowAllIssues(false)}>
             <LayoutDashboard size={19} />
-            Dashboard
-          </a>
+             Dashboard
+          </button>
 
-          <a href="#issues">
-            <ClipboardList size={19} />
-            All Issues
-          </a>
+        <button
+  onClick={() => setShowAllIssues(true)}
+>
+  <ClipboardList size={19} />
+  All Issues
+</button>
         </nav>
 
         <button onClick={handleLogout}>
@@ -123,29 +137,47 @@ const filteredIssues = issues.filter((issue) => {
         <header className="admin-header">
           <div>
             <p>Pages / Administration</p>
-            <h1>Admin Dashboard</h1>
-          </div>
+            <h1>{showAllIssues ? "All Campus Issues" : "Admin Dashboard"}</h1>
 
+{showAllIssues && (
+  <button onClick={() => setShowAllIssues(false)}>
+    Back to Dashboard
+  </button>
+)}
+          </div>
           <span>Administrator</span>
         </header>
 
-        <section className="admin-welcome">
-          <h2>Campus Overview</h2>
-          <p>Monitor and manage reported campus issues.</p>
-        </section>
+        {!showAllIssues && (
+          <>
+            <section className="admin-welcome">
+              <h2>Campus Overview</h2>
+              <p>Monitor and manage reported campus issues.</p>
+            </section>
 
-        <section className="admin-stats">
-          <p>Total Issues: {issues.length}</p>
-          <p>Reported: {issues.filter(i => i.status === "Reported").length}</p>
-          <p>Assigned: {issues.filter(i => i.status === "Assigned").length}</p>
-          <p>In Progress: {issues.filter(i => i.status === "In Progress").length}</p>
-          <p>Resolved: {issues.filter(i => i.status === "Resolved").length}</p>
-        </section>
-        <section className="admin-issues">
+            <section className="admin-stats">
+              <p>Total Issues: {issues.length}</p>
+              <p>Reported: {issues.filter(i => i.status === "Reported").length}</p>
+              <p>Assigned: {issues.filter(i => i.status === "Assigned").length}</p>
+              <p>In Progress: {issues.filter(i => i.status === "In Progress").length}</p>
+              <p>Resolved: {issues.filter(i => i.status === "Resolved").length}</p>
+            </section>
+          </>
+        )}
+
+        <section
+          className="admin-issues"
+          id="issues"
+          ref={issuesSectionRef}
+>
   <div className="admin-section-header">
   <div>
-    <h2>All Campus Issues</h2>
-    <p>Review reports submitted by students.</p>
+    <h2>{showAllIssues ? "All Issues" : "Recent Campus Issues"}</h2>
+<p>
+  {showAllIssues
+    ? "View and manage all reported campus issues."
+    : "Review the latest reports submitted by students."}
+</p>
   </div>
 
   <input
@@ -192,7 +224,12 @@ const filteredIssues = issues.filter((issue) => {
           {filteredIssues.map((issue) => (
             <tr key={issue.id}>
               <td>
-                <strong>{issue.title}</strong>
+                <button
+                   className="issue-title-button"
+                   onClick={() => setSelectedIssueId(issue.id)}
+                >
+                  {issue.title}
+                </button>
               </td>
               <td>{issue.category}</td>
              <td>

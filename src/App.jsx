@@ -3,11 +3,13 @@ import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabase";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 
 function App() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
-
+  const [profile, setProfile] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(false);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
@@ -23,10 +25,51 @@ function App() {
     return () => subscription.unsubscribe();
   }, []);
 
+  useEffect(() => {
+  async function fetchProfile() {
+    if (!session) {
+      setProfile(null);
+      setProfileLoading(false);
+      return;
+    }
+
+    setProfileLoading(true);
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("full_name, email, role")
+      .eq("id", session.user.id)
+      .single();
+
+    if (error) {
+      console.error("Error fetching profile:", error.message);
+      setProfile(null);
+    } else {
+      setProfile(data);
+    }
+
+    setProfileLoading(false);
+  }
+
+  fetchProfile();
+}, [session]);
+
   if (loading) {
     return <p>Loading CampusPulse...</p>;
   }
 
-return session ? <Dashboard session={session} /> : <Auth />;}
+if (!session) {
+  return <Auth />;
+}
+
+if (profileLoading || !profile) {
+  return <p>Loading your profile...</p>;
+}
+
+if (profile.role === "admin") {
+  return <AdminDashboard />;
+}
+
+return <Dashboard session={session} />;}
 
 export default App;

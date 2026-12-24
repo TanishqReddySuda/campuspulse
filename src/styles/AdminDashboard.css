@@ -1,0 +1,235 @@
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f7fb;
+  color: #17243b;
+}
+
+.admin-sidebar {
+  width: 250px;
+  background: #17243b;
+  color: white;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 55px;
+}
+
+.admin-brand h2 {
+  font-size: 19px;
+}
+
+.admin-brand span {
+  font-size: 11px;
+  color: #9caac0;
+}
+
+.admin-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-sidebar nav a,
+.admin-sidebar > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  color: #cbd5e1;
+  text-decoration: none;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.admin-sidebar nav a:hover,
+.admin-sidebar > button:hover {
+  background: #29364d;
+  color: white;
+}
+
+.admin-sidebar > button {
+  margin-top: auto;
+}
+
+.admin-main {
+  flex: 1;
+  padding: 35px;
+  min-width: 0;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+}
+
+.admin-header p {
+  color: #8995a8;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.admin-header h1 {
+  font-size: 26px;
+}
+
+.admin-header span {
+  background: #e8efff;
+  color: #2563eb;
+  padding: 9px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-welcome {
+  margin-bottom: 25px;
+}
+
+.admin-welcome h2 {
+  font-size: 21px;
+  margin-bottom: 7px;
+}
+
+.admin-welcome p {
+  color: #8995a8;
+  font-size: 14px;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.admin-stats p {
+  background: white;
+  padding: 24px 18px;
+  border-radius: 12px;
+  border: 1px solid #e9edf4;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-issues {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  border: 1px solid #e9edf4;
+}
+
+.admin-section-header {
+  margin-bottom: 22px;
+}
+
+.admin-section-header h2 {
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+
+.admin-section-header p {
+  color: #8995a8;
+  font-size: 13px;
+}
+
+.admin-table-container {
+  overflow-x: auto;
+}
+
+.admin-issues table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-issues th {
+  background: #f8fafc;
+  color: #8995a8;
+  font-size: 11px;
+  padding: 15px;
+}
+
+.admin-issues td {
+  padding: 17px 15px;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 13px;
+}
+
+.admin-issues td strong {
+  color: #17243b;
+}
+
+@media (max-width: 900px) {
+  .admin-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-sidebar {
+    width: 75px;
+    padding: 20px 10px;
+  }
+
+  .admin-brand div,
+  .admin-sidebar nav a,
+  .admin-sidebar > button {
+    font-size: 0;
+  }
+
+  .admin-main {
+    padding: 20px 12px;
+  }
+
+  .admin-stats {
+    grid-template-columns: 1fr;
+  }
+}
+.admin-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-section-header input {
+  width: 260px;
+  padding: 11px 14px;
+  border: 1px solid #dce2eb;
+  border-radius: 8px;
+  font-size: 13px;
+  outline: none;
+}
+
+.admin-section-header input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+.admin-issues td select {
+  padding: 7px 10px;
+  border: 1px solid #dce2eb;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #17243b;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  outline: none;
+}
+
+.admin-issues td select:focus {
+  border-color: #2563eb;
+}

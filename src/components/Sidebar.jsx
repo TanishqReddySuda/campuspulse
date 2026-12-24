@@ -11,7 +11,7 @@ import {
 import { supabase } from "../lib/supabase";
 import "../styles/Sidebar.css";
 
-function Sidebar({ profile }) {
+function Sidebar({ profile, onReportClick }) {
   async function handleLogout() {
     const { error } = await supabase.auth.signOut();
 
@@ -46,7 +46,14 @@ function Sidebar({ profile }) {
           <span>My Reports</span>
         </a>
 
-        <a href="#new-report" className="menu-item">
+        <a
+          href="#new-report"
+          className="menu-item"
+          onClick={(e) => {
+            e.preventDefault();
+            onReportClick();
+          }}
+        >
           <PlusCircle size={19} />
           <span>Report an Issue</span>
         </a>

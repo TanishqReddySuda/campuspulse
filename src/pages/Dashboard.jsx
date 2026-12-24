@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import ReportIssue from "./ReportIssue";
 import {
   ClipboardList,
   Clock3,
@@ -84,6 +85,7 @@ const statistics = [
 
 function Dashboard({ session }) {
       const [profile, setProfile] = useState(null);
+      const [showReportForm, setShowReportForm] = useState(false);
 
   useEffect(() => {
     async function fetchProfile() {
@@ -105,9 +107,20 @@ function Dashboard({ session }) {
   }, [session.user.id]);
   return (
     <div className="app-layout">
-      <Sidebar profile={profile} />
+      <Sidebar
+        profile={profile}
+        onReportClick={() => setShowReportForm(true)}
+      />
 
       <main className="dashboard-main">
+        {showReportForm && (
+  <ReportIssue
+    onCancel={() => setShowReportForm(false)}
+    onSuccess={() => {
+      setShowReportForm(false);
+    }}
+  />
+)}
         <header className="topbar">
           <div>
             <p className="breadcrumb">Pages / Dashboard</p>
@@ -127,9 +140,12 @@ function Dashboard({ session }) {
             </p>
           </div>
 
-          <button className="report-button">
+          <button
+            className="report-button"
+            onClick={() => setShowReportForm(true)}
+          >
             <Plus size={18} />
-            Report an Issue
+             Report an Issue
           </button>
         </section>
 

@@ -17,76 +17,12 @@ import {
 import Sidebar from "../components/Sidebar";
 import "../styles/Dashboard.css";
 
-const issues = [
-  {
-    id: "ISS-001",
-    title: "Wi-Fi not working in hostel",
-    category: "Internet",
-    date: "24 Dec 2026",
-    status: "In Progress",
-    icon: Wifi,
-  },
-  {
-    id: "ISS-002",
-    title: "Classroom projector not working",
-    category: "Classroom",
-    date: "23 Dec 2026",
-    status: "Reported",
-    icon: Monitor,
-  },
-  {
-    id: "ISS-003",
-    title: "Water leakage near washroom",
-    category: "Maintenance",
-    date: "22 Dec 2026",
-    status: "Resolved",
-    icon: Droplets,
-  },
-  {
-    id: "ISS-004",
-    title: "Lights not working in corridor",
-    category: "Electrical",
-    date: "21 Dec 2026",
-    status: "Assigned",
-    icon: Lightbulb,
-  },
-];
-
-const statistics = [
-  {
-    title: "Total Issues",
-    value: "24",
-    subtitle: "All reported issues",
-    icon: ClipboardList,
-    color: "blue",
-  },
-  {
-    title: "Reported",
-    value: "05",
-    subtitle: "Awaiting assignment",
-    icon: Clock3,
-    color: "orange",
-  },
-  {
-    title: "In Progress",
-    value: "08",
-    subtitle: "Currently being resolved",
-    icon: LoaderCircle,
-    color: "purple",
-  },
-  {
-    title: "Resolved",
-    value: "11",
-    subtitle: "Successfully completed",
-    icon: CheckCircle2,
-    color: "green",
-  },
-];
-
 function Dashboard({ session }) {
+      const [realIssues, setRealIssues] = useState([]);
+      const [issuesLoading, setIssuesLoading] = useState(true);
       const [profile, setProfile] = useState(null);
       const [showReportForm, setShowReportForm] = useState(false);
-
+      const [issuesRefresh, setIssuesRefresh] = useState(0);
   useEffect(() => {
     async function fetchProfile() {
       const { data, error } = await supabase
@@ -105,6 +41,57 @@ function Dashboard({ session }) {
 
     fetchProfile();
   }, [session.user.id]);
+    useEffect(() => {
+    async function fetchIssues() {
+      setIssuesLoading(true);
+
+      const { data, error } = await supabase
+        .from("issues")
+        .select("id, title, category, status, created_at")
+        .eq("user_id", session.user.id)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Error fetching issues:", error.message);
+      } else {
+        setRealIssues(data);
+      }
+
+      setIssuesLoading(false);
+    }
+
+    fetchIssues();
+ }, [session.user.id, issuesRefresh]);
+    const statistics = [
+    {
+      title: "Total Issues",
+      value: realIssues.length,
+      subtitle: "All reported issues",
+      icon: ClipboardList,
+      color: "blue",
+    },
+    {
+      title: "Reported",
+      value: realIssues.filter((issue) => issue.status === "Reported").length,
+      subtitle: "Awaiting assignment",
+      icon: Clock3,
+      color: "orange",
+    },
+    {
+      title: "In Progress",
+      value: realIssues.filter((issue) => issue.status === "In Progress").length,
+      subtitle: "Currently being resolved",
+      icon: LoaderCircle,
+      color: "purple",
+    },
+    {
+      title: "Resolved",
+      value: realIssues.filter((issue) => issue.status === "Resolved").length,
+      subtitle: "Successfully completed",
+      icon: CheckCircle2,
+      color: "green",
+    },
+  ];
   return (
     <div className="app-layout">
       <Sidebar
@@ -117,8 +104,9 @@ function Dashboard({ session }) {
   <ReportIssue
     onCancel={() => setShowReportForm(false)}
     onSuccess={() => {
-      setShowReportForm(false);
-    }}
+  setShowReportForm(false);
+  setIssuesRefresh((prev) => prev + 1);
+}}
   />
 )}
         <header className="topbar">
@@ -196,8 +184,27 @@ function Dashboard({ session }) {
               </thead>
 
               <tbody>
-                {issues.map((issue) => {
-                  const Icon = issue.icon;
+                {issuesLoading ? (
+  <tr>
+    <td colSpan="5">Loading issues...</td>
+  </tr>
+) : realIssues.length === 0 ? (
+  <tr>
+    <td colSpan="5">No issues reported yet.</td>
+  </tr>
+) : realIssues.map((issue) => {
+  const categoryIcons = {
+    Internet: Wifi,
+    Electrical: Lightbulb,
+    Plumbing: Droplets,
+    Classroom: Monitor,
+  };
+
+  const Icon = categoryIcons[issue.category] || ClipboardList;
+  const formattedDate = new Date(issue.created_at).toLocaleDateString(
+    "en-IN",
+    { day: "2-digit", month: "short", year: "numeric" }
+  );
 
                   return (
                     <tr key={issue.id}>
@@ -215,7 +222,7 @@ function Dashboard({ session }) {
                       </td>
 
                       <td>{issue.category}</td>
-                      <td>{issue.date}</td>
+                      <td>{formattedDate}</td>
 
                       <td>
                         <span

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import "../styles/IssueDetails.css";
+import IssueActivity from "../components/IssueActivity";
 
 function StudentIssueDetails({ issueId, session, onBack }) {
   const [issue, setIssue] = useState(null);
@@ -58,6 +59,7 @@ function StudentIssueDetails({ issueId, session, onBack }) {
 
       <h3>Description</h3>
       <p>{issue.description}</p>
+      <IssueActivity issueId={issue.id} />
     </div>
   );
 }

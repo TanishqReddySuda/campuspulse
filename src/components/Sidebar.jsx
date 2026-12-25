@@ -7,11 +7,12 @@ import {
   CircleHelp,
   GraduationCap,
   LogOut,
+  Globe,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import "../styles/Sidebar.css";
 
-function Sidebar({ profile, onReportClick }) {
+function Sidebar({ profile, onReportClick, onCampusIssuesClick }) {
   async function handleLogout() {
     const { error } = await supabase.auth.signOut();
 
@@ -45,6 +46,19 @@ function Sidebar({ profile, onReportClick }) {
           <ClipboardList size={19} />
           <span>My Reports</span>
         </a>
+        {profile?.role === "student" && (
+          <a
+             href="#campus-issues"
+             className="menu-item"
+             onClick={(e) => {
+               e.preventDefault();
+               onCampusIssuesClick();
+             }}
+          >
+            <Globe size={19} />
+            <span>Campus Issues</span>
+           </a>
+          )}
 
         <a
           href="#new-report"

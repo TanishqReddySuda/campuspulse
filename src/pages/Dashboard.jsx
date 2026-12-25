@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import ReportIssue from "./ReportIssue";
 import StudentIssueDetails from "./StudentIssueDetails";
+import CampusIssues from "./CampusIssues";
 import {
   ClipboardList,
   Clock3,
@@ -25,6 +26,7 @@ function Dashboard({ session }) {
       const [showReportForm, setShowReportForm] = useState(false);
       const [issuesRefresh, setIssuesRefresh] = useState(0);
       const [selectedIssueId, setSelectedIssueId] = useState(null);
+      const [showCampusIssues, setShowCampusIssues] = useState(false);
   useEffect(() => {
     async function fetchProfile() {
       const { data, error } = await supabase
@@ -104,11 +106,21 @@ if (selectedIssueId) {
   );
 }
 
+if (showCampusIssues) {
+  return (
+    <CampusIssues
+      session={session}
+      onBack={() => setShowCampusIssues(false)}
+   />
+  );
+}
+
   return (
     <div className="app-layout">
       <Sidebar
         profile={profile}
         onReportClick={() => setShowReportForm(true)}
+        onCampusIssuesClick={() => setShowCampusIssues(true)}
       />
 
       <main className="dashboard-main">

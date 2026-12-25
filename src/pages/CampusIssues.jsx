@@ -91,6 +91,7 @@ function CampusIssues({ session, onBack }) {
               {new Date(issue.created_at).toLocaleDateString("en-IN")}
             </p>
             <p>Upvotes: {issue.upvote_count}</p>
+            <p>Priority: {issue.priority}</p>
             <button onClick={() => handleUpvote(issue)}>
                {issue.has_upvoted ? "Remove Upvote" : "▲ Upvote"}
             </button>

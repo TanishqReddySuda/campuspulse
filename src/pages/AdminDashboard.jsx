@@ -24,26 +24,50 @@ function AdminDashboard() {
   useEffect(() => {
   async function fetchIssues() {
     const { data, error } = await supabase
-      .from("issues")
-.select(`
-  id,
-  title,
-  description,
-  category,
-  status,
-  assigned_department,
-  created_at,
-  user_id,
- profiles!issues_user_id_fkey (
-  full_name,
-  email
-)
-`)      .order("created_at", { ascending: false });
+  .from("issues")
+  .select(`
+    id,
+    title,
+    description,
+    category,
+    status,
+    assigned_department,
+    created_at,
+    user_id,
+    profiles!issues_user_id_fkey (
+      full_name,
+      email
+    ),
+    issue_upvotes (
+      id
+    )
+  `)
+  .order("created_at", { ascending: false });
 
     if (error) {
       console.error("Error fetching issues:", error.message);
     } else {
-      setIssues(data);
+      setIssues(
+  data.map((issue) => {
+    const upvoteCount = issue.issue_upvotes.length;
+
+    let priority = "Low";
+
+    if (upvoteCount >= 10) {
+      priority = "Critical";
+    } else if (upvoteCount >= 6) {
+      priority = "High";
+    } else if (upvoteCount >= 3) {
+      priority = "Medium";
+    }
+
+    return {
+      ...issue,
+      upvote_count: upvoteCount,
+      priority,
+    };
+  })
+);
     }
 
     setLoading(false);
@@ -231,7 +255,9 @@ if (selectedIssueId) {
             <th>CATEGORY</th>
             <th>REPORTED BY</th>
             <th>DATE</th>
-            <th>STATUS</th>
+            <th>UPVOTES</th>
+            <th>PRIORITY</th>
+           <th>STATUS</th>
           </tr>
         </thead>
 
@@ -281,6 +307,11 @@ if (selectedIssueId) {
               <td>
                 {new Date(issue.created_at).toLocaleDateString("en-IN")}
               </td>
+<td>{issue.upvote_count}</td>
+
+<td>
+  <strong>{issue.priority}</strong>
+</td>              
               <td>
   <select
     value={issue.status}

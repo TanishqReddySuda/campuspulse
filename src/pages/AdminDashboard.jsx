@@ -137,6 +137,53 @@ const filteredIssues = issues.filter((issue) => {
   return matchesSearch && matchesStatus;
 });
 
+const departments = [
+  "IT Department",
+  "Electrical Maintenance",
+  "Plumbing & Sanitation",
+  "Hostel Administration",
+  "Housekeeping",
+  "General Administration",
+];
+
+const departmentStats = departments.map((department) => {
+  const departmentIssues = issues.filter(
+    (issue) => issue.assigned_department === department
+  );
+
+  const resolved = departmentIssues.filter(
+    (issue) => issue.status === "Resolved"
+  ).length;
+
+  return {
+    name: department,
+    total: departmentIssues.length,
+    reported: departmentIssues.filter(
+  (issue) => issue.status === "Reported"
+).length,
+
+assigned: departmentIssues.filter(
+  (issue) => issue.status === "Assigned"
+).length,
+
+inProgress: departmentIssues.filter(
+  (issue) => issue.status === "In Progress"
+).length,
+    pending: departmentIssues.filter(
+      (issue) => issue.status !== "Resolved"
+    ).length,
+    resolved: resolved,
+    resolutionRate:
+      departmentIssues.length === 0
+        ? 0
+        : Math.round((resolved / departmentIssues.length) * 100),
+  };
+});
+
+const unassignedIssues = issues.filter(
+  (issue) => !issue.assigned_department
+).length;
+
 if (selectedIssueId) {
   return (
     <IssueDetails
@@ -206,6 +253,29 @@ if (selectedIssueId) {
               <p>In Progress: {issues.filter(i => i.status === "In Progress").length}</p>
               <p>Resolved: {issues.filter(i => i.status === "Resolved").length}</p>
             </section>
+            <section className="department-analytics">
+  <div>
+    <h2>Department Analytics</h2>
+    <p>Track issue distribution and resolution across departments.</p>
+  </div>
+
+  <div className="department-analytics-grid">
+    {departmentStats.map((department) => (
+      <div className="department-analytics-card" key={department.name}>
+        <h3>{department.name}</h3>
+
+        <p>Total Issues: {department.total}</p>
+        <p>Reported: {department.reported}</p>
+        <p>Assigned: {department.assigned}</p>
+        <p>In Progress: {department.inProgress}</p>
+        <p>Resolved: {department.resolved}</p>
+        <p>Resolution Rate: {department.resolutionRate}%</p>
+      </div>
+      
+    ))}
+  </div>
+  <p>Unassigned Issues: {unassignedIssues}</p>
+</section>
           </>
         )}
 

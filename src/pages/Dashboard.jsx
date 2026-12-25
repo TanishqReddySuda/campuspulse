@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import ReportIssue from "./ReportIssue";
 import StudentIssueDetails from "./StudentIssueDetails";
@@ -23,10 +24,9 @@ function Dashboard({ session }) {
       const [realIssues, setRealIssues] = useState([]);
       const [issuesLoading, setIssuesLoading] = useState(true);
       const [profile, setProfile] = useState(null);
-      const [showReportForm, setShowReportForm] = useState(false);
       const [issuesRefresh, setIssuesRefresh] = useState(0);
-      const [selectedIssueId, setSelectedIssueId] = useState(null);
-      const [showCampusIssues, setShowCampusIssues] = useState(false);
+      const navigate = useNavigate();
+      const location = useLocation();
   useEffect(() => {
     async function fetchProfile() {
       const { data, error } = await supabase
@@ -96,43 +96,42 @@ function Dashboard({ session }) {
     },
   ];
 
-if (selectedIssueId) {
+const issueMatch = location.pathname.match(
+  /^\/student\/issues\/([^/]+)$/
+);
+
+if (issueMatch) {
   return (
     <StudentIssueDetails
-      issueId={selectedIssueId}
+      issueId={issueMatch[1]}
       session={session}
-      onBack={() => setSelectedIssueId(null)}
+      onBack={() => navigate("/student")}
     />
   );
 }
 
-if (showCampusIssues) {
+if (location.pathname === "/student/campus-issues") {
   return (
     <CampusIssues
       session={session}
-      onBack={() => setShowCampusIssues(false)}
-   />
+      onBack={() => navigate("/student")}
+    />
   );
 }
 
   return (
     <div className="app-layout">
-      <Sidebar
-        profile={profile}
-        onReportClick={() => setShowReportForm(true)}
-        onCampusIssuesClick={() => setShowCampusIssues(true)}
-      />
-
+      <Sidebar profile={profile} />
       <main className="dashboard-main">
-        {showReportForm && (
-  <ReportIssue
-    onCancel={() => setShowReportForm(false)}
-    onSuccess={() => {
-  setShowReportForm(false);
-  setIssuesRefresh((prev) => prev + 1);
-}}
-  />
-)}
+        {location.pathname === "/student/report" && (
+          <ReportIssue
+            onCancel={() => navigate("/student")}
+            onSuccess={() => {
+              navigate("/student");
+              setIssuesRefresh((prev) => prev + 1);
+             }}
+           />
+          )}
         <header className="topbar">
           <div>
             <p className="breadcrumb">Pages / Dashboard</p>
@@ -154,7 +153,7 @@ if (showCampusIssues) {
 
           <button
             className="report-button"
-            onClick={() => setShowReportForm(true)}
+            onClick={() => navigate("/student/report")}
           >
             <Plus size={18} />
              Report an Issue
@@ -242,7 +241,7 @@ if (showCampusIssues) {
                           <div>
                             <button
                               className="student-issue-title-button"
-                              onClick={() => setSelectedIssueId(issue.id)}
+                              onClick={() => navigate(`/student/issues/${issue.id}`)}
                             >
                               {issue.title}
                             </button>

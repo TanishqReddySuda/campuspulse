@@ -1,4 +1,4 @@
-
+import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -12,7 +12,7 @@ import {
 import { supabase } from "../lib/supabase";
 import "../styles/Sidebar.css";
 
-function Sidebar({ profile, onReportClick, onCampusIssuesClick }) {
+function Sidebar({ profile }) {
   async function handleLogout() {
     const { error } = await supabase.auth.signOut();
 
@@ -37,40 +37,42 @@ function Sidebar({ profile, onReportClick, onCampusIssuesClick }) {
       <div className="sidebar-menu">
         <p className="menu-heading">MENU</p>
 
-        <a href="#dashboard" className="menu-item active">
+        <NavLink
+          to="/student"
+          end
+          className={({ isActive }) =>
+            `menu-item ${isActive ? "active" : ""}`
+          }
+        >
           <LayoutDashboard size={19} />
           <span>Dashboard</span>
-        </a>
+        </NavLink>
 
         <a href="#reports" className="menu-item">
           <ClipboardList size={19} />
           <span>My Reports</span>
         </a>
-        {profile?.role === "student" && (
-          <a
-             href="#campus-issues"
-             className="menu-item"
-             onClick={(e) => {
-               e.preventDefault();
-               onCampusIssuesClick();
-             }}
+       {profile?.role === "student" && (
+         <NavLink
+           to="/student/campus-issues"
+           className={({ isActive }) =>
+             `menu-item ${isActive ? "active" : ""}`
+           }
           >
-            <Globe size={19} />
-            <span>Campus Issues</span>
-           </a>
-          )}
+           <Globe size={19} />
+           <span>Campus Issues</span>
+          </NavLink>
+         )}
 
-        <a
-          href="#new-report"
-          className="menu-item"
-          onClick={(e) => {
-            e.preventDefault();
-            onReportClick();
-          }}
+        <NavLink
+          to="/student/report"
+          className={({ isActive }) =>
+            `menu-item ${isActive ? "active" : ""}`
+          }
         >
-          <PlusCircle size={19} />
-          <span>Report an Issue</span>
-        </a>
+           <PlusCircle size={19} />
+           <span>Report an Issue</span>
+        </NavLink>
 
         <p className="menu-heading secondary-heading">PREFERENCES</p>
 

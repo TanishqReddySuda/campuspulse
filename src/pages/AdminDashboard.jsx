@@ -1,4 +1,5 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import "../styles/AdminDashboard.css";
 import IssueDetails from "./IssueDetails";
@@ -14,13 +15,12 @@ import {
 } from "lucide-react";
 
 function AdminDashboard() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
-  const [selectedIssueId, setSelectedIssueId] = useState(null);
-  const [showAllIssues, setShowAllIssues] = useState(false);
-  const issuesSectionRef = useRef(null);
   const [departmentFilter, setDepartmentFilter] = useState("All");
   useEffect(() => {
   async function fetchIssues() {
@@ -189,15 +189,18 @@ const unassignedIssues = issues.filter(
   (issue) => !issue.assigned_department
 ).length;
 
-if (selectedIssueId) {
+const issueMatch = location.pathname.match(
+  /^\/admin\/issues\/([^/]+)$/
+);
+
+if (issueMatch) {
   return (
     <IssueDetails
-      issueId={selectedIssueId}
-      onBack={() => setSelectedIssueId(null)}
+      issueId={issueMatch[1]}
+      onBack={() => navigate("/admin")}
     />
   );
 }
-
   return (
     <div className="admin-layout">
       <aside className="admin-sidebar">
@@ -210,13 +213,13 @@ if (selectedIssueId) {
         </div>
 
         <nav>
-          <button onClick={() => setShowAllIssues(false)}>
+          <button onClick={() => navigate("/admin")}>
             <LayoutDashboard size={19} />
              Dashboard
           </button>
 
         <button
-  onClick={() => setShowAllIssues(true)}
+  onClick={() => navigate("/admin/issues")}
 >
   <ClipboardList size={19} />
   All Issues
@@ -233,10 +236,14 @@ if (selectedIssueId) {
         <header className="admin-header">
           <div>
             <p>Pages / Administration</p>
-            <h1>{showAllIssues ? "All Campus Issues" : "Admin Dashboard"}</h1>
+            <h1>
+              {location.pathname === "/admin/issues"
+                ? "All Campus Issues"
+                : "Admin Dashboard"}
+            </h1>
 
-{showAllIssues && (
-  <button onClick={() => setShowAllIssues(false)}>
+{location.pathname === "/admin/issues" && (
+  <button onClick={() => navigate("/admin")}>
     Back to Dashboard
   </button>
 )}
@@ -244,7 +251,7 @@ if (selectedIssueId) {
           <span>Administrator</span>
         </header>
 
-        {!showAllIssues && (
+        {location.pathname !== "/admin/issues" && (
           <>
             <section className="admin-welcome">
               <h2>Campus Overview</h2>
@@ -284,19 +291,19 @@ if (selectedIssueId) {
           </>
         )}
 
-        <section
-          className="admin-issues"
-          id="issues"
-          ref={issuesSectionRef}
->
+        <section className="admin-issues" id="issues">
   <div className="admin-section-header">
   <div>
-    <h2>{showAllIssues ? "All Issues" : "Recent Campus Issues"}</h2>
-<p>
-  {showAllIssues
-    ? "View and manage all reported campus issues."
-    : "Review the latest reports submitted by students."}
-</p>
+    <h2>
+      {location.pathname === "/admin/issues"
+        ? "All Issues"
+        : "Recent Campus Issues"}
+    </h2>
+    <p>
+      {location.pathname === "/admin/issues"
+        ? "View and manage all reported campus issues."
+        : "Review the latest reports submitted by students."}
+    </p>
   </div>
 
   <input
@@ -367,8 +374,9 @@ if (selectedIssueId) {
             <tr key={issue.id}>
               <td>
                 <button
+                   type="button"
                    className="issue-title-button"
-                   onClick={() => setSelectedIssueId(issue.id)}
+                   onClick={() => navigate(`/admin/issues/${issue.id}`)}
                 >
                   {issue.title}
                 </button>

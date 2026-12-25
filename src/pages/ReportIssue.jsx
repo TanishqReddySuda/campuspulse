@@ -1,14 +1,38 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import "../styles/ReportIssue.css";
 
 function ReportIssue({ onCancel, onSuccess }) {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("Electrical");
+  const [title, setTitle] = useState(() => {
+  const draft = JSON.parse(
+    sessionStorage.getItem("campuspulse-report-draft") || "{}"
+  );
+  return draft.title || "";
+});
+
+const [description, setDescription] = useState(() => {
+  const draft = JSON.parse(
+    sessionStorage.getItem("campuspulse-report-draft") || "{}"
+  );
+  return draft.description || "";
+});
+
+const [category, setCategory] = useState(() => {
+  const draft = JSON.parse(
+    sessionStorage.getItem("campuspulse-report-draft") || "{}"
+  );
+  return draft.category || "Electrical";
+});
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+  sessionStorage.setItem(
+    "campuspulse-report-draft",
+    JSON.stringify({ title, description, category })
+  );
+}, [title, description, category]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -32,6 +56,8 @@ function ReportIssue({ onCancel, onSuccess }) {
         });
 
       if (error) throw error;
+
+      sessionStorage.removeItem("campuspulse-report-draft");
 
       onSuccess();
     } catch (error) {
@@ -88,7 +114,13 @@ function ReportIssue({ onCancel, onSuccess }) {
           {loading ? "Submitting..." : "Submit Report"}
         </button>
 
-        <button type="button" onClick={onCancel}>
+        <button
+          type="button"
+          onClick={() => {
+             sessionStorage.removeItem("campuspulse-report-draft");
+             onCancel();
+           }}
+        >
           Cancel
         </button>
       </form>

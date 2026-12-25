@@ -21,6 +21,7 @@ function AdminDashboard() {
   const [selectedIssueId, setSelectedIssueId] = useState(null);
   const [showAllIssues, setShowAllIssues] = useState(false);
   const issuesSectionRef = useRef(null);
+  const [departmentFilter, setDepartmentFilter] = useState("All");
   useEffect(() => {
   async function fetchIssues() {
     const { data, error } = await supabase
@@ -129,13 +130,17 @@ const filteredIssues = issues.filter((issue) => {
   const matchesSearch =
     issue.title.toLowerCase().includes(search) ||
     issue.category.toLowerCase().includes(search) ||
-    issue.profiles?.full_name?.toLowerCase().includes(search);
+    issue.profiles?.full_name?.toLowerCase().includes(search) ||
+    issue.assigned_department?.toLowerCase().includes(search);
 
   const matchesStatus =
     statusFilter === "All" || issue.status === statusFilter;
 
-  return matchesSearch && matchesStatus;
-});
+    const matchesDepartment =
+  departmentFilter === "All" ||
+  issue.assigned_department === departmentFilter;
+
+return matchesSearch && matchesStatus && matchesDepartment;});
 
 const departments = [
   "IT Department",
@@ -310,6 +315,27 @@ if (selectedIssueId) {
   <option value="In Progress">In Progress</option>
   <option value="Resolved">Resolved</option>
 </select>
+<select
+  value={departmentFilter}
+  onChange={(e) => setDepartmentFilter(e.target.value)}
+>
+  <option value="All">All Departments</option>
+  <option value="IT Department">IT Department</option>
+  <option value="Electrical Maintenance">Electrical Maintenance</option>
+  <option value="Plumbing & Sanitation">Plumbing & Sanitation</option>
+  <option value="Hostel Administration">Hostel Administration</option>
+  <option value="Housekeeping">Housekeeping</option>
+  <option value="General Administration">General Administration</option>
+</select>
+<button
+  onClick={() => {
+    setSearchTerm("");
+    setStatusFilter("All");
+    setDepartmentFilter("All");
+  }}
+>
+  Clear Filters
+</button>
 </div>
 
   {loading ? (

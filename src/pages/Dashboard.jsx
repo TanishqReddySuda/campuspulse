@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import ReportIssue from "./ReportIssue";
@@ -7,6 +7,7 @@ import CampusIssues from "./CampusIssues";
 import MyReports from "./MyReports";
 import Settings from "./Settings";
 import HelpSupport from "./HelpSupport";
+
 import {
   ClipboardList,
   Clock3,
@@ -18,6 +19,7 @@ import {
   Lightbulb,
   Droplets,
   Monitor,
+  Bell,
 } from "lucide-react";
 
 import Sidebar from "../components/Sidebar";
@@ -28,8 +30,38 @@ function Dashboard({ session }) {
       const [issuesLoading, setIssuesLoading] = useState(true);
       const [profile, setProfile] = useState(null);
       const [issuesRefresh, setIssuesRefresh] = useState(0);
+      const [notifications, setNotifications] = useState([]);
+      const [notificationsOpen, setNotificationsOpen] = useState(false);
+      const notificationBellRef = useRef(null);
+      const notificationDropdownRef = useRef(null);
       const navigate = useNavigate();
       const location = useLocation();
+
+useEffect(() => {
+  if (!notificationsOpen) return;
+
+  function handleClickOutside(event) {
+    if (
+      notificationBellRef.current?.contains(event.target) ||
+      notificationDropdownRef.current?.contains(event.target)
+    ) {
+      return;
+    }
+
+    setNotificationsOpen(false);
+  }
+
+  document.addEventListener("mousedown", handleClickOutside);
+
+  return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+  };
+}, [notificationsOpen]);
+
+useEffect(() => {
+  setNotificationsOpen(false);
+}, [location.pathname]);
+
 useEffect(() => {
   async function fetchProfile() {
     const { data, error } = await supabase
@@ -69,6 +101,74 @@ useEffect(() => {
 
     fetchIssues();
  }, [session.user.id, issuesRefresh]);
+
+useEffect(() => {
+  async function fetchNotifications() {
+    const { data, error } = await supabase
+      .from("notifications")
+      .select("*")
+      .eq("user_id", session.user.id)
+      .order("created_at", { ascending: false })
+      .limit(10);
+
+    if (error) {
+      console.error("Error fetching notifications:", error.message);
+      return;
+    }
+
+    setNotifications(data || []);
+  }
+
+  fetchNotifications();
+}, [session.user.id]);
+
+useEffect(() => {
+  const channel = supabase
+    .channel("student-notifications")
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "notifications",
+        filter: `user_id=eq.${session.user.id}`,
+      },
+      (payload) => {
+        setNotifications((prev) =>
+          [payload.new, ...prev].slice(0, 10)
+        );
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}, [session.user.id]);
+
+const unreadCount = notifications.filter(
+  (notification) => !notification.is_read
+).length;
+
+async function markAsRead(notificationId) {
+  const { error } = await supabase.rpc("mark_notification_read", {
+    p_notification_id: notificationId,
+  });
+
+  if (error) {
+    console.error("Error marking notification as read:", error.message);
+    return;
+  }
+
+  setNotifications((prev) =>
+    prev.map((notification) =>
+      notification.id === notificationId
+        ? { ...notification, is_read: true }
+        : notification
+    )
+  );
+}
+
     const statistics = [
     {
       title: "Total Issues",
@@ -170,11 +270,71 @@ if (location.pathname === "/student/help") {
             <h2>Dashboard</h2>
           </div>
 
-          <div className="topbar-right">
-            <span className="date-label">December 24, 2026</span>
-            <div className="topbar-avatar">T</div>
-          </div>
+         <div className="topbar-right">
+  <span className="date-label">
+  {new Date().toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  })}
+</span>
+
+  <button
+    ref={notificationBellRef}
+    className="notification-bell"
+    onClick={() => setNotificationsOpen((prev) => !prev)}
+  >
+    <Bell size={20} />
+    {unreadCount > 0 && (
+      <span className="notification-count">
+        {unreadCount}
+      </span>
+    )}
+  </button>
+
+  <div className="topbar-avatar">T</div>
+</div>
         </header>
+        {notificationsOpen && (
+  <div
+  ref={notificationDropdownRef}
+  className="notification-dropdown"
+>
+    <div className="notification-dropdown-header">
+      <h3>Notifications</h3>
+      <span>{unreadCount} unread</span>
+    </div>
+
+    {notifications.length === 0 ? (
+      <p className="no-notifications">No notifications yet.</p>
+    ) : (
+      notifications.map((notification) => (
+        <div
+          key={notification.id}
+          className={`notification-item ${
+            notification.is_read ? "" : "unread"
+          }`}
+          onClick={() => {
+  if (!notification.is_read) {
+    markAsRead(notification.id);
+  }
+
+  setNotificationsOpen(false);
+  navigate(`/student/issues/${notification.issue_id}`);
+}}
+        >
+          <div>
+            <h4>{notification.title}</h4>
+            <p>{notification.message}</p>
+            <small>
+              {new Date(notification.created_at).toLocaleString("en-IN")}
+            </small>
+          </div>
+        </div>
+      ))
+    )}
+  </div>
+)}
 
         <section className="welcome-section">
           <div>

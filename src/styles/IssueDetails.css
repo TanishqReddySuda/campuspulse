@@ -76,3 +76,83 @@
   object-fit: contain;
   border-radius: 8px;
 }
+.priority-decision-panel {
+  margin: 28px 0;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.priority-decision-panel h3 {
+  margin: 0 0 18px;
+  color: #17243b;
+  font-size: 20px;
+}
+
+.priority-decision-panel > p {
+  margin: 12px 0;
+  color: #475569;
+  font-size: 14px;
+}
+
+.priority-decision-panel label {
+  display: block;
+  margin: 20px 0 8px;
+  color: #17243b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.priority-decision-panel select {
+  width: 100%;
+  max-width: 260px;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #17243b;
+  font-size: 14px;
+}
+
+.priority-decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.priority-decision-actions button {
+  padding: 11px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #17243b;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.priority-decision-actions button:first-child {
+  background: #15803d;
+}
+
+.priority-decision-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .priority-decision-panel {
+    padding: 18px;
+  }
+
+  .priority-decision-actions {
+    flex-direction: column;
+  }
+
+  .priority-decision-actions button {
+    width: 100%;
+  }
+}

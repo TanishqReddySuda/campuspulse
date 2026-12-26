@@ -12,12 +12,78 @@ import {
   LoaderCircle,
   GraduationCap,
   LogOut,
+  AlertTriangle,
 } from "lucide-react";
+
+function getRecommendedPriority(category, upvoteCount) {
+  let score = 0;
+
+  // Student support
+  if (upvoteCount >= 10) {
+    score += 3;
+  } else if (upvoteCount >= 6) {
+    score += 2;
+  } else if (upvoteCount >= 3) {
+    score += 1;
+  }
+
+  // Category impact
+  const categoryScores = {
+    Electrical: 2,
+    Plumbing: 2,
+    Hostel: 1,
+    Classroom: 1,
+    Cleanliness: 1,
+    Internet: 1,
+    Other: 0,
+  };
+
+  score += categoryScores[category] ?? 0;
+
+  if (score >= 5) return "Critical";
+  if (score >= 4) return "High";
+  if (score >= 2) return "Medium";
+
+  return "Low";
+}
+
+function getRecommendationReasons(category, upvoteCount) {
+  const reasons = [];
+
+  if (upvoteCount >= 10) {
+    reasons.push("Very high student support");
+  } else if (upvoteCount >= 6) {
+    reasons.push("High student support");
+  } else if (upvoteCount >= 3) {
+    reasons.push("Multiple students affected (upvotes)");
+  }
+
+  if (category === "Electrical" || category === "Plumbing") {
+    reasons.push("High-impact issue category");
+  } else if (
+    ["Hostel", "Classroom", "Cleanliness", "Internet"].includes(category)
+  ) {
+    reasons.push("Campus facility or service issue");
+  }
+
+  if (reasons.length === 0) {
+  reasons.push("Flagged for administrative review");
+}
+
+return reasons;
+}
 
 function AdminDashboard() {
   const navigate = useNavigate();
   const location = useLocation();
   const [issues, setIssues] = useState([]);
+  const recommendedIssues = issues.filter(
+  (issue) =>
+    issue.is_recommended &&
+    !issue.priority_decision &&
+    issue.status !== "Resolved" &&
+    issue.status !== "Closed"
+);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -33,22 +99,26 @@ function AdminDashboard() {
     const { data, error } = await supabase
   .from("issues")
   .select(`
-    id,
-    title,
-    description,
-    category,
-    status,
-    assigned_department,
-    created_at,
-    user_id,
-    profiles!issues_user_id_fkey (
-      full_name,
-      email
-    ),
-    issue_upvotes (
-      id
-    )
-  `)
+  id,
+  title,
+  description,
+  category,
+  status,
+  assigned_department,
+  created_at,
+  user_id,
+  profiles!issues_user_id_fkey (
+    full_name,
+    email
+  ),
+  issue_upvotes (
+    id
+  ),
+  admin_priority,
+  priority_decision,
+  priority_decided_at,
+  priority_decided_by
+`)
   .order("created_at", { ascending: false });
 
     if (error) {
@@ -68,11 +138,24 @@ function AdminDashboard() {
       priority = "Medium";
     }
 
-    return {
-      ...issue,
-      upvote_count: upvoteCount,
-      priority,
-    };
+   const recommendedPriority = getRecommendedPriority(
+  issue.category,
+  upvoteCount
+);
+
+return {
+  ...issue,
+  upvote_count: upvoteCount,
+  priority: issue.admin_priority || priority,
+  recommended_priority: recommendedPriority,
+  recommendation_reasons: getRecommendationReasons(
+  issue.category,
+  upvoteCount
+),
+  is_recommended:
+  recommendedPriority === "High" ||
+  recommendedPriority === "Critical",
+};
   })
 );
     }
@@ -255,6 +338,103 @@ if (issueMatch) {
     />
   );
 }
+
+if (location.pathname === "/admin/recommended-actions") {
+  return (
+    <div className="admin-layout">
+      <aside className="admin-sidebar">
+        <div className="admin-brand">
+          <GraduationCap size={28} />
+          <div>
+            <h2>CampusPulse</h2>
+            <span>Administration</span>
+          </div>
+        </div>
+
+        <nav>
+          <button onClick={() => navigate("/admin")}>
+            <LayoutDashboard size={19} />
+            Dashboard
+          </button>
+          <button onClick={() => navigate("/admin/overview")}>
+            <Clock3 size={19} />
+            Campus Overview
+          </button>
+          <button onClick={() => navigate("/admin/issues")}>
+            <ClipboardList size={19} />
+            All Issues
+          </button>
+        </nav>
+
+        <button onClick={handleLogout}>
+          <LogOut size={18} />
+          Logout
+        </button>
+      </aside>
+
+      <main className="admin-main">
+        <header className="admin-header">
+          <div>
+            <h1>Recommended Actions</h1>
+            <p>Issues requiring priority review.</p>
+          </div>
+          <button onClick={() => navigate("/admin")}>
+            Back to Dashboard
+          </button>
+        </header>
+
+       <section className="recommended-issues-list">
+  {loading ? (
+    <p>Loading recommendations...</p>
+  ) : recommendedIssues.length === 0 ? (
+    <div className="no-recommendations">
+      <CheckCircle2 size={32} />
+      <h2>No issues need priority attention</h2>
+      <p>All current issues are below the recommendation threshold.</p>
+    </div>
+  ) : (
+    recommendedIssues.map((issue) => (
+      <div className="recommended-issue-card" key={issue.id}>
+        <div className="recommended-issue-header">
+          <div>
+            <span className="recommended-category">{issue.category}</span>
+            <h3>{issue.title}</h3>
+          </div>
+          <span className={`recommended-priority ${issue.recommended_priority.toLowerCase()}`}>
+            {issue.recommended_priority}
+          </span>
+        </div>
+
+        <p>{issue.description}</p>
+        <div className="recommendation-reasons">
+  <strong>Why recommended:</strong>
+  <ul>
+    {issue.recommendation_reasons.map((reason, index) => (
+      <li key={index}>{reason}</li>
+    ))}
+  </ul>
+</div>
+
+        <div className="recommended-issue-meta">
+          <span>{issue.upvote_count} student upvotes</span>
+          <span>{issue.status}</span>
+          <span>{new Date(issue.created_at).toLocaleDateString("en-IN")}</span>
+        </div>
+
+        <button
+          onClick={() => navigate(`/admin/issues/${issue.id}`)}
+        >
+          Review Issue
+        </button>
+      </div>
+    ))
+  )}
+</section>
+      </main>
+    </div>
+  );
+}
+
   return (
     <div className="admin-layout">
       <aside className="admin-sidebar">
@@ -544,13 +724,24 @@ if (issueMatch) {
         ? "View and manage all reported campus issues."
         : "Review the latest reports submitted by students."}
     </p>
-    {location.pathname === "/admin" && (
-  <button
-    className="view-all-button"
-    onClick={() => navigate("/admin/issues")}
-  >
-    View All Issues →
-  </button>
+{location.pathname === "/admin" && (
+  <div className="admin-issue-actions">
+    <button
+      className="recommended-actions-button"
+      onClick={() => navigate("/admin/recommended-actions")}
+    >
+      <AlertTriangle size={17} />
+      Recommended Actions
+      <span>{recommendedIssues.length}</span>
+    </button>
+
+    <button
+      className="view-all-button"
+      onClick={() => navigate("/admin/issues")}
+    >
+      View All Issues →
+    </button>
+  </div>
 )}
   </div>
 

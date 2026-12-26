@@ -26,6 +26,8 @@ const [category, setCategory] = useState(() => {
 });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [image, setImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
 
   useEffect(() => {
   sessionStorage.setItem(
@@ -34,38 +36,100 @@ const [category, setCategory] = useState(() => {
   );
 }, [title, description, category]);
 
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setLoading(true);
-    setMessage("");
+function handleImageChange(e) {
+  const file = e.target.files[0];
 
-    try {
-      const { data: { user }, error: userError } =
-        await supabase.auth.getUser();
+  if (!file) return;
 
-      if (userError) throw userError;
-      if (!user) throw new Error("Please log in again.");
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
-      const { error } = await supabase
-        .from("issues")
-        .insert({
-          user_id: user.id,
-          title: title.trim(),
-          description: description.trim(),
-          category,
-        });
-
-      if (error) throw error;
-
-      sessionStorage.removeItem("campuspulse-report-draft");
-
-      onSuccess();
-    } catch (error) {
-      setMessage(error.message);
-    } finally {
-      setLoading(false);
-    }
+  if (!allowedTypes.includes(file.type)) {
+    setMessage("Please select a JPG, PNG, or WebP image.");
+    e.target.value = "";
+    return;
   }
+
+  if (file.size > 5 * 1024 * 1024) {
+    setMessage("Image size must be less than 5 MB.");
+    e.target.value = "";
+    return;
+  }
+
+  setMessage("");
+  setImage(file);
+  setImagePreview(URL.createObjectURL(file));
+}
+
+ async function handleSubmit(e) {
+  e.preventDefault();
+
+  const trimmedTitle = title.trim();
+  const trimmedDescription = description.trim();
+
+  if (!trimmedTitle || !trimmedDescription) {
+    setMessage("Title and description cannot contain only spaces.");
+    return;
+  }
+
+  setLoading(true);
+  setMessage("");
+
+  try {
+    const { data: { user }, error: userError } =
+      await supabase.auth.getUser();
+
+    if (userError) throw userError;
+    if (!user) throw new Error("Please log in again.");
+
+const { data: issue, error } = await supabase
+  .from("issues")
+  .insert({
+    user_id: user.id,
+    title: trimmedTitle,
+    description: trimmedDescription,
+    category,
+  })
+  .select("id")
+  .single();
+
+if (error) throw error;
+
+if (image) {
+  const fileExtension = image.name.split(".").pop().toLowerCase();
+
+  const imagePath = `${user.id}/${issue.id}/${crypto.randomUUID()}.${fileExtension}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from("issue-images")
+    .upload(imagePath, image, {
+      contentType: image.type,
+      upsert: false,
+    });
+
+  if (uploadError) throw uploadError;
+
+  const { error: pathError } = await supabase.rpc(
+    "set_issue_image_path",
+    {
+      p_issue_id: issue.id,
+      p_image_path: imagePath,
+    }
+  );
+
+  if (pathError) {
+    await supabase.storage.from("issue-images").remove([imagePath]);
+    throw pathError;
+  }
+}
+
+    sessionStorage.removeItem("campuspulse-report-draft");
+    onSuccess();
+  } catch (error) {
+    setMessage(error.message);
+  } finally {
+    setLoading(false);
+  }
+}
 
   return (
     <div className="report-modal-overlay">
@@ -107,6 +171,19 @@ const [category, setCategory] = useState(() => {
           maxLength={2000}
           required
         />
+
+        <label>Attach Image (Optional)</label>
+<input
+  type="file"
+  accept="image/jpeg,image/png,image/webp"
+  onChange={handleImageChange}
+/>
+
+{imagePreview && (
+  <div className="image-preview">
+    <img src={imagePreview} alt="Issue preview" />
+  </div>
+)}
 
         {message && <p role="alert">{message}</p>}
 

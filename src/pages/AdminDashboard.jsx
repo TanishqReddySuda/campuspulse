@@ -22,6 +22,12 @@ function AdminDashboard() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [departmentFilter, setDepartmentFilter] = useState("All");
+  const [hoveredCategory, setHoveredCategory] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const issuesPerPage = 10;
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, statusFilter, departmentFilter]);
   useEffect(() => {
   async function fetchIssues() {
     const { data, error } = await supabase
@@ -136,11 +142,24 @@ const filteredIssues = issues.filter((issue) => {
   const matchesStatus =
     statusFilter === "All" || issue.status === statusFilter;
 
-    const matchesDepartment =
-  departmentFilter === "All" ||
-  issue.assigned_department === departmentFilter;
+  const matchesDepartment =
+    departmentFilter === "All" ||
+    issue.assigned_department === departmentFilter;
 
-return matchesSearch && matchesStatus && matchesDepartment;});
+  return matchesSearch && matchesStatus && matchesDepartment;
+});
+
+const totalPages = Math.ceil(filteredIssues.length / issuesPerPage);
+
+const paginatedIssues = filteredIssues.slice(
+  (currentPage - 1) * issuesPerPage,
+  currentPage * issuesPerPage
+);
+
+const displayedIssues =
+  location.pathname === "/admin"
+    ? filteredIssues.slice(0, 5)
+    : paginatedIssues;
 
 const departments = [
   "IT Department",
@@ -189,6 +208,41 @@ const unassignedIssues = issues.filter(
   (issue) => !issue.assigned_department
 ).length;
 
+const categoryColors = [
+  "#4F46E5",
+  "#0EA5E9",
+  "#10B981",
+  "#F59E0B",
+  "#EF4444",
+  "#8B5CF6",
+  "#64748B",
+];
+
+const categoryStats = Object.entries(
+  issues.reduce((acc, issue) => {
+    const category = issue.category || "Other";
+    acc[category] = (acc[category] || 0) + 1;
+    return acc;
+  }, {})
+).map(([name, count], index) => ({
+  name,
+  count,
+  color: categoryColors[index % categoryColors.length],
+  percentage: issues.length
+    ? (count / issues.length) * 100
+    : 0,
+}));
+
+let currentPercentage = 0;
+
+const categoryChartGradient = categoryStats.length
+  ? `conic-gradient(${categoryStats.map((item) => {
+      const start = currentPercentage;
+      currentPercentage += item.percentage;
+      return `${item.color} ${start}% ${currentPercentage}%`;
+    }).join(", ")})`
+  : "#e2e8f0";
+
 const issueMatch = location.pathname.match(
   /^\/admin\/issues\/([^/]+)$/
 );
@@ -212,19 +266,33 @@ if (issueMatch) {
           </div>
         </div>
 
-        <nav>
-          <button onClick={() => navigate("/admin")}>
-            <LayoutDashboard size={19} />
-             Dashboard
-          </button>
+       <nav>
+  <button
+    className={location.pathname === "/admin" ? "active" : ""}
+    onClick={() => navigate("/admin")}
+  >
+    <LayoutDashboard size={19} />
+    Dashboard
+  </button>
 
-        <button
-  onClick={() => navigate("/admin/issues")}
->
-  <ClipboardList size={19} />
-  All Issues
-</button>
-        </nav>
+  <button
+    className={location.pathname === "/admin/overview" ? "active" : ""}
+    onClick={() => navigate("/admin/overview")}
+  >
+    <Clock3 size={19} />
+    Campus Overview
+  </button>
+
+  <button
+    className={
+      location.pathname.startsWith("/admin/issues") ? "active" : ""
+    }
+    onClick={() => navigate("/admin/issues")}
+  >
+    <ClipboardList size={19} />
+    All Issues
+  </button>
+</nav>
 
         <button onClick={handleLogout}>
           <LogOut size={18} />
@@ -235,7 +303,7 @@ if (issueMatch) {
       <main className="admin-main">
         <header className="admin-header">
           <div>
-            <p>Pages / Administration</p>
+
             <h1>
               {location.pathname === "/admin/issues"
                 ? "All Campus Issues"
@@ -251,48 +319,220 @@ if (issueMatch) {
           <span>Administrator</span>
         </header>
 
-        {location.pathname !== "/admin/issues" && (
-          <>
-            <section className="admin-welcome">
-              <h2>Campus Overview</h2>
-              <p>Monitor and manage reported campus issues.</p>
-            </section>
+{location.pathname === "/admin" && (
+  <section className="admin-welcome">
+    <h2>Welcome to Administration</h2>
+    <p>Review and manage the latest campus issues.</p>
+  </section>
+)}
 
-            <section className="admin-stats">
-              <p>Total Issues: {issues.length}</p>
-              <p>Reported: {issues.filter(i => i.status === "Reported").length}</p>
-              <p>Assigned: {issues.filter(i => i.status === "Assigned").length}</p>
-              <p>In Progress: {issues.filter(i => i.status === "In Progress").length}</p>
-              <p>Resolved: {issues.filter(i => i.status === "Resolved").length}</p>
-            </section>
-            <section className="department-analytics">
+{location.pathname === "/admin" && (
+  <section className="admin-dashboard-stats">
+    <div className="admin-stat-card total">
+      <span>Total Issues</span>
+      <strong>{issues.length}</strong>
+    </div>
+
+    <div className="admin-stat-card reported">
+      <span>Unassigned</span>
+      <strong>{unassignedIssues}</strong>
+    </div>
+
+    <div className="admin-stat-card in-progress">
+      <span>In Progress</span>
+      <strong>{issues.filter(i => i.status === "In Progress").length}</strong>
+    </div>
+
+    <div className="admin-stat-card resolved">
+      <span>Resolved</span>
+      <strong>{issues.filter(i => i.status === "Resolved").length}</strong>
+    </div>
+  </section>
+)}
+
+{location.pathname === "/admin/overview" && (
+  <>
+  <button
+  className="unassigned-summary"
+  onClick={() => navigate("/admin/issues")}
+  type="button"
+>
   <div>
-    <h2>Department Analytics</h2>
-    <p>Track issue distribution and resolution across departments.</p>
+    <strong>Unassigned Issues</strong>
+    <p>Reports waiting for department assignment. Click to review.</p>
+  </div>
+  <span>{unassignedIssues}</span>
+</button>
+    <section className="admin-welcome">
+      <h2>Campus Overview</h2>
+      <p>Monitor campus-wide issues and department performance.</p>
+    </section>
+
+    <section className="admin-stats">
+  <div className="admin-stat-card total">
+    <span>Total Issues</span>
+    <strong>{issues.length}</strong>
+  </div>
+
+  <div className="admin-stat-card reported">
+    <span>Reported</span>
+    <strong>{issues.filter(i => i.status === "Reported").length}</strong>
+  </div>
+
+  <div className="admin-stat-card assigned">
+    <span>Assigned</span>
+    <strong>{issues.filter(i => i.status === "Assigned").length}</strong>
+  </div>
+
+  <div className="admin-stat-card in-progress">
+    <span>In Progress</span>
+    <strong>{issues.filter(i => i.status === "In Progress").length}</strong>
+  </div>
+
+  <div className="admin-stat-card resolved">
+    <span>Resolved</span>
+    <strong>{issues.filter(i => i.status === "Resolved").length}</strong>
+  </div>
+</section>
+
+<section className="department-analytics">
+<section className="category-analytics">
+  <div className="analytics-header">
+    <div>
+      <h2>Issue Category Distribution</h2>
+      <p>Breakdown of reported issues by category.</p>
+    </div>
+    <span>{issues.length} Total Reports</span>
+  </div>
+
+  <div className="category-chart-layout">
+    <div className="category-donut-wrapper">
+      {categoryStats.length > 0 ? (
+      <svg viewBox="0 0 220 220" className="category-donut">
+  <circle
+    cx="110"
+    cy="110"
+    r="76"
+    fill="none"
+    stroke="#E7EAF1"
+    strokeWidth="25"
+  />
+
+  {(() => {
+    let offset = 0;
+    const circumference = 2 * Math.PI * 76;
+
+    return categoryStats.map((item) => {
+      const segmentLength =
+        (item.percentage / 100) * circumference;
+
+      const gap = (24 / 360) * circumference;
+      const visibleLength = Math.max(0, segmentLength - gap);
+
+      const currentOffset = offset;
+      offset += segmentLength;
+
+      const isHovered = hoveredCategory === item.name;
+
+      return (
+        <circle
+          key={item.name}
+          cx="110"
+          cy="110"
+          r="76"
+          fill="none"
+          stroke={item.color}
+          strokeWidth={isHovered ? 29 : 25}
+          strokeLinecap="round"
+          strokeDasharray={`${visibleLength} ${circumference}`}
+          strokeDashoffset={-currentOffset}
+          transform="rotate(-90 110 110)"
+          className="category-donut-segment"
+          onMouseEnter={() => setHoveredCategory(item.name)}
+          onMouseLeave={() => setHoveredCategory(null)}
+        >
+          <title>{`${item.name}: ${item.count} issues`}</title>
+        </circle>
+      );
+    });
+  })()}
+
+  <text x="110" y="105" className="donut-total">
+    {issues.length}
+  </text>
+
+  <text x="110" y="125" className="donut-label">
+    TOTAL ISSUES
+  </text>
+</svg>
+      ) : (
+        <p>No category data available yet.</p>
+      )}
+    </div>
+
+    <div className="category-legend">
+      {categoryStats.map((item) => (
+        <div className="category-legend-item" key={item.name}>
+          <span
+            className="category-legend-dot"
+            style={{ background: item.color }}
+          />
+          <span className="category-legend-name">{item.name}</span>
+          <strong>{item.count}</strong>
+          <small>{Math.round(item.percentage)}%</small>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+  <div className="analytics-header">
+    <div>
+      <h2>Department Performance</h2>
+      <p>Monitor workload and resolution across departments.</p>
+    </div>
+    <span>{departments.length} Departments</span>
   </div>
 
   <div className="department-analytics-grid">
     {departmentStats.map((department) => (
       <div className="department-analytics-card" key={department.name}>
-        <h3>{department.name}</h3>
+        <div className="department-card-header">
+          <h3>{department.name}</h3>
+          <span>{department.total} Issues</span>
+        </div>
 
-        <p>Total Issues: {department.total}</p>
-        <p>Reported: {department.reported}</p>
-        <p>Assigned: {department.assigned}</p>
-        <p>In Progress: {department.inProgress}</p>
-        <p>Resolved: {department.resolved}</p>
-        <p>Resolution Rate: {department.resolutionRate}%</p>
+        <div className="department-status-grid">
+          <div><strong>{department.reported}</strong><span>Reported</span></div>
+          <div><strong>{department.assigned}</strong><span>Assigned</span></div>
+          <div><strong>{department.inProgress}</strong><span>In Progress</span></div>
+          <div><strong>{department.resolved}</strong><span>Resolved</span></div>
+        </div>
+
+        <div className="resolution-info">
+          <div>
+            <span>Resolution Rate</span>
+            <strong>{department.resolutionRate}%</strong>
+          </div>
+          <div className="resolution-track">
+            <div
+              className="resolution-fill"
+              style={{ width: `${department.resolutionRate}%` }}
+            />
+          </div>
+        </div>
       </div>
-      
+
     ))}
   </div>
-  <p>Unassigned Issues: {unassignedIssues}</p>
-</section>
-          </>
-        )}
 
-        <section className="admin-issues" id="issues">
-  <div className="admin-section-header">
+</section>
+  </>
+)}
+
+        {(location.pathname === "/admin" ||
+  location.pathname === "/admin/issues") && (
+<section className="admin-issues" id="issues">
+<div className="admin-section-header">
   <div>
     <h2>
       {location.pathname === "/admin/issues"
@@ -304,45 +544,54 @@ if (issueMatch) {
         ? "View and manage all reported campus issues."
         : "Review the latest reports submitted by students."}
     </p>
+    {location.pathname === "/admin" && (
+  <button
+    className="view-all-button"
+    onClick={() => navigate("/admin/issues")}
+  >
+    View All Issues →
+  </button>
+)}
   </div>
 
-  <input
-    type="text"
-    placeholder="Search issues..."
-    value={searchTerm}
-    onChange={(e) => setSearchTerm(e.target.value)}
-  />
-  <select
-  value={statusFilter}
-  onChange={(e) => setStatusFilter(e.target.value)}
->
-  <option value="All">All Statuses</option>
-  <option value="Reported">Reported</option>
-  <option value="Assigned">Assigned</option>
-  <option value="In Progress">In Progress</option>
-  <option value="Resolved">Resolved</option>
-</select>
-<select
-  value={departmentFilter}
-  onChange={(e) => setDepartmentFilter(e.target.value)}
->
-  <option value="All">All Departments</option>
-  <option value="IT Department">IT Department</option>
-  <option value="Electrical Maintenance">Electrical Maintenance</option>
-  <option value="Plumbing & Sanitation">Plumbing & Sanitation</option>
-  <option value="Hostel Administration">Hostel Administration</option>
-  <option value="Housekeeping">Housekeeping</option>
-  <option value="General Administration">General Administration</option>
-</select>
-<button
-  onClick={() => {
-    setSearchTerm("");
-    setStatusFilter("All");
-    setDepartmentFilter("All");
-  }}
->
-  Clear Filters
-</button>
+  {location.pathname === "/admin/issues" && (
+    <>
+      <input
+        type="text"
+        placeholder="Search issues..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+      />
+
+      <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+        <option value="All">All Statuses</option>
+        <option value="Reported">Reported</option>
+        <option value="Assigned">Assigned</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Resolved">Resolved</option>
+      </select>
+
+      <select value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)}>
+        <option value="All">All Departments</option>
+        <option value="IT Department">IT Department</option>
+        <option value="Electrical Maintenance">Electrical Maintenance</option>
+        <option value="Plumbing & Sanitation">Plumbing & Sanitation</option>
+        <option value="Hostel Administration">Hostel Administration</option>
+        <option value="Housekeeping">Housekeeping</option>
+        <option value="General Administration">General Administration</option>
+      </select>
+
+      <button
+        onClick={() => {
+          setSearchTerm("");
+          setStatusFilter("All");
+          setDepartmentFilter("All");
+        }}
+      >
+        Clear Filters
+      </button>
+    </>
+  )}
 </div>
 
   {loading ? (
@@ -367,10 +616,10 @@ if (issueMatch) {
         <tbody>
             {filteredIssues.length === 0 && (
   <tr>
-    <td colSpan="5">No matching issues found.</td>
+    <td colSpan="7">No matching issues found.</td>
   </tr>
 )}
-          {filteredIssues.map((issue) => (
+          {displayedIssues.map((issue) => (
             <tr key={issue.id}>
               <td>
                 <button
@@ -433,9 +682,34 @@ if (issueMatch) {
           ))}
         </tbody>
       </table>
-    </div>
+       </div>
   )}
+
+  {location.pathname === "/admin/issues" &&
+    !loading &&
+    filteredIssues.length > 0 && (
+      <div className="pagination">
+        <button
+          onClick={() => setCurrentPage((page) => page - 1)}
+          disabled={currentPage === 1}
+        >
+          Previous
+        </button>
+
+        <span>
+          Page {currentPage} of {totalPages}
+        </span>
+
+        <button
+          onClick={() => setCurrentPage((page) => page + 1)}
+          disabled={currentPage === totalPages}
+        >
+          Next
+        </button>
+      </div>
+    )}
 </section>
+  )}
       </main>
     </div>
   );

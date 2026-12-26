@@ -1,10 +1,32 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import Sidebar from "../components/Sidebar";
+import "../styles/Dashboard.css";
 
 function CampusIssues({ session, onBack }) {
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [profile, setProfile] = useState(null);
+
+  useEffect(() => {
+  async function fetchProfile() {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("full_name, email, role")
+      .eq("id", session.user.id)
+      .single();
+
+    if (error) {
+      console.error("Error fetching profile:", error.message);
+      return;
+    }
+
+    setProfile(data);
+  }
+
+  fetchProfile();
+}, [session.user.id]);
 
   async function handleUpvote(issue) {
   if (issue.has_upvoted) {
@@ -65,9 +87,15 @@ function CampusIssues({ session, onBack }) {
     fetchCampusIssues();
   }, [session.user.id]);
 
-  return (
-    <div>
-      <button onClick={onBack}>← Back to Dashboard</button>
+
+return (
+  <div className="app-layout">
+    <Sidebar profile={profile} />
+
+    <main className="dashboard-main">
+      <button className="campus-back-button" onClick={onBack}>
+  <span>←</span> Back to Dashboard
+</button>
 
       <h1>Campus Issues</h1>
       <p>Browse and support issues reported across campus.</p>
@@ -79,29 +107,61 @@ function CampusIssues({ session, onBack }) {
       ) : issues.length === 0 ? (
         <p>No campus issues found.</p>
       ) : (
-        issues.map((issue) => (
-          <div key={issue.id}>
-            <h3>{issue.title}</h3>
-            <p>{issue.description}</p>
-            <p>Category: {issue.category}</p>
-            <p>Department: {issue.assigned_department || "Not assigned"}</p>
-            <p>Status: {issue.status}</p>
-            <p>
-              Reported:{" "}
-              {new Date(issue.created_at).toLocaleDateString("en-IN")}
-            </p>
-            <p>Upvotes: {issue.upvote_count}</p>
-            <p>Priority: {issue.priority}</p>
-            <button onClick={() => handleUpvote(issue)}>
-               {issue.has_upvoted ? "Remove Upvote" : "▲ Upvote"}
-            </button>
-            <p>{issue.has_upvoted ? "You supported this issue" : "Not supported yet"}</p>
-            <hr />
-          </div>
-        ))
+        <div className="campus-issues-grid">
+          {issues.map((issue) => (
+            <article className="campus-issue-card" key={issue.id}>
+              <div className="campus-issue-header">
+                <div>
+                  <span className="campus-issue-category">
+                    {issue.category}
+                  </span>
+                  <h3>{issue.title}</h3>
+                </div>
+
+                <span className={`campus-status status-${issue.status?.toLowerCase().replace(/\s+/g, "-")}`}>
+                  {issue.status}
+                </span>
+              </div>
+
+              <p className="campus-issue-description">
+                {issue.description}
+              </p>
+
+              <div className="campus-issue-details">
+                <span>
+                  <strong>Department</strong>
+                  {issue.assigned_department || "Not assigned"}
+                </span>
+
+                <span>
+                  <strong>Reported</strong>
+                  {new Date(issue.created_at).toLocaleDateString("en-IN")}
+                </span>
+              </div>
+
+              <div className="campus-issue-footer">
+                <div className="campus-issue-stats">
+                  <span>{issue.upvote_count} upvotes</span>
+                  <span className={`campus-priority priority-${issue.priority?.toLowerCase()}`}>
+                    {issue.priority} Priority
+                  </span>
+                </div>
+
+                <button
+                  className={`campus-upvote-button ${issue.has_upvoted ? "upvoted" : ""}`}
+                  onClick={() => handleUpvote(issue)}
+                >
+                  {issue.has_upvoted ? "✓ Supported" : "▲ Upvote"}
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
       )}
-    </div>
-  );
+    </main>
+  </div>
+);
+
 }
 
 export default CampusIssues;

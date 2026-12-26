@@ -1,7 +1,10 @@
 
 .sidebar {
   width: 260px;
-  min-height: 100vh;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
   background: #101c33;
   color: #ffffff;
   display: flex;
@@ -132,4 +135,48 @@
 .logout-button:hover {
   background: #29364d;
   color: #ffffff;
+}
+
+/* Mobile navigation */
+
+@media (max-width: 700px) {
+ .sidebar {
+  width: 100%;
+  height: auto;
+  min-height: auto;
+  position: static;
+  overflow-y: visible;
+  padding: 15px 16px;
+}
+
+  .sidebar-brand {
+    margin-bottom: 16px;
+  }
+
+  .sidebar-menu {
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .menu-heading {
+    display: none;
+  }
+
+  .menu-item {
+    flex-shrink: 0;
+    padding: 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .sidebar-footer {
+    margin-top: 10px;
+    padding-top: 12px;
+  }
+
+  .user-details span {
+    display: none;
+  }
 }

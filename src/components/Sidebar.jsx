@@ -1,5 +1,4 @@
-import { NavLink } from "react-router-dom";
-import {
+import { NavLink, useLocation } from "react-router-dom";import {
   LayoutDashboard,
   ClipboardList,
   PlusCircle,
@@ -13,6 +12,7 @@ import { supabase } from "../lib/supabase";
 import "../styles/Sidebar.css";
 
 function Sidebar({ profile }) {
+  const location = useLocation();
   async function handleLogout() {
     const { error } = await supabase.auth.signOut();
 
@@ -48,10 +48,15 @@ function Sidebar({ profile }) {
           <span>Dashboard</span>
         </NavLink>
 
-        <a href="#reports" className="menu-item">
-          <ClipboardList size={19} />
-          <span>My Reports</span>
-        </a>
+        <NavLink
+           to="/student/reports"
+           className={({ isActive }) =>
+             `menu-item ${isActive ? "active" : ""}`
+            }
+        >
+           <ClipboardList size={19} />
+           <span>My Reports</span>
+        </NavLink>
        {profile?.role === "student" && (
          <NavLink
            to="/student/campus-issues"
@@ -64,27 +69,38 @@ function Sidebar({ profile }) {
           </NavLink>
          )}
 
-        <NavLink
+       <NavLink
           to="/student/report"
+          state={{ from: location.pathname }}
           className={({ isActive }) =>
             `menu-item ${isActive ? "active" : ""}`
           }
-        >
+       >
            <PlusCircle size={19} />
            <span>Report an Issue</span>
         </NavLink>
 
         <p className="menu-heading secondary-heading">PREFERENCES</p>
 
-        <a href="#settings" className="menu-item">
-          <Settings size={19} />
-          <span>Settings</span>
-        </a>
+        <NavLink
+            to="/student/settings"
+            className={({ isActive }) =>
+              `menu-item ${isActive ? "active" : ""}`
+            }
+        >
+           <Settings size={19} />
+           <span>Settings</span>
+        </NavLink>
 
-        <a href="#help" className="menu-item">
-          <CircleHelp size={19} />
-          <span>Help & Support</span>
-        </a>
+        <NavLink
+            to="/student/help"
+            className={({ isActive }) =>
+              `menu-item ${isActive ? "active" : ""}`
+            }
+        >
+            <CircleHelp size={19} />
+            <span>Help & Support</span>
+        </NavLink>
       </div>
 
       <div className="sidebar-footer">

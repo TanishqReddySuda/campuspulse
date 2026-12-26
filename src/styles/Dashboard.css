@@ -1,16 +1,18 @@
 
 .app-layout {
   display: flex;
-  min-height: 100vh;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
   background: #f5f7fb;
 }
-
 .dashboard-main {
   flex: 1;
   min-width: 0;
+  height: 100vh;
+  overflow-y: auto;
   padding: 30px 38px;
 }
-
 /* Top navigation */
 
 .topbar {
@@ -324,12 +326,17 @@ tbody tr:last-child td {
 }
 
 @media (max-width: 700px) {
-  .sidebar {
-    display: none;
+  .app-layout {
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
   }
 
   .dashboard-main {
     padding: 22px 16px;
+    height: auto;
+    overflow-y: visible;
   }
 
   .welcome-section {
@@ -359,6 +366,7 @@ tbody tr:last-child td {
     padding: 15px;
   }
 }
+
 .student-issue-title-button {
   background: none;
   border: none;
@@ -372,4 +380,410 @@ tbody tr:last-child td {
 
 .student-issue-title-button:hover {
   text-decoration: underline;
+}
+/* Student secondary pages */
+
+.reports-container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.reports-container > h1,
+.reports-header h1 {
+  color: #17243b;
+  font-size: 25px;
+  margin-bottom: 9px;
+}
+
+.reports-container > p,
+.reports-header p {
+  color: #8994a6;
+  font-size: 13px;
+  margin-bottom: 25px;
+}
+
+.reports-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.reports-header button,
+.reports-container form button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 17px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reports-header button:hover,
+.reports-container form button:hover {
+  background: #1d4ed8;
+}
+
+.reports-list {
+  display: grid;
+  gap: 14px;
+}
+
+.report-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 21px;
+  background: white;
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.report-card:hover {
+  border-color: #b8cdfa;
+  transform: translateY(-2px);
+}
+
+.report-card h3 {
+  color: #17243b;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.report-card p,
+.report-card span {
+  color: #8994a6;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.report-card-details {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.reports-empty {
+  background: white;
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+  padding: 35px;
+  text-align: center;
+}
+
+.reports-empty h3 {
+  margin-bottom: 8px;
+  color: #17243b;
+}
+
+.reports-empty p {
+  color: #8994a6;
+  font-size: 13px;
+}
+
+/* Settings form */
+
+.reports-container form {
+  max-width: 600px;
+  background: white;
+  padding: 25px;
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+}
+
+.reports-container form > div {
+  margin-bottom: 20px;
+}
+
+.reports-container form label {
+  display: block;
+  color: #46546a;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.reports-container form input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce2eb;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.reports-container form input:focus {
+  border-color: #2563eb;
+}
+
+.reports-container form input:disabled {
+  background: #f5f7fb;
+  color: #8994a6;
+}
+
+.reports-container form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Help and support */
+
+.reports-container section {
+  background: white;
+  padding: 24px;
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.reports-container section h2 {
+  color: #17243b;
+  font-size: 18px;
+  margin-bottom: 20px;
+}
+
+.reports-container section h3 {
+  color: #344258;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.reports-container section p {
+  color: #68758a;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.reports-container section > div:last-child p {
+  margin-bottom: 0;
+}
+
+/* Secondary pages on mobile */
+
+@media (max-width: 700px) {
+  .reports-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .report-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .report-card-details {
+    text-align: left;
+  }
+
+  .reports-container form,
+  .reports-container section {
+    padding: 18px;
+  }
+}
+/* Campus Issues Page */
+
+.campus-issues-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 30px;
+}
+
+.campus-issue-card {
+  background: #ffffff;
+  border: 1px solid #e7ebf2;
+  border-radius: 14px;
+  padding: 22px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.campus-issue-card:hover {
+  box-shadow: 0 8px 24px rgba(30, 45, 75, 0.08);
+  transform: translateY(-2px);
+}
+
+.campus-issue-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.campus-issue-category {
+  color: #5369d8;
+  background: #eef1ff;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.campus-issue-header h3 {
+  color: #263653;
+  font-size: 17px;
+  margin: 13px 0 0;
+}
+
+.campus-issue-description {
+  color: #758197;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 13px 0 20px;
+}
+
+.campus-status,
+.campus-priority {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-reported {
+  background: #fff4df;
+  color: #a66a0b;
+}
+
+.status-assigned {
+  background: #eaf2ff;
+  color: #3567b7;
+}
+
+.status-in-progress {
+  background: #e9f6ff;
+  color: #1675a8;
+}
+
+.status-resolved {
+  background: #e6f7ed;
+  color: #25834c;
+}
+
+.campus-issue-details {
+  display: flex;
+  gap: 30px;
+  border-top: 1px solid #edf0f5;
+  border-bottom: 1px solid #edf0f5;
+  padding: 15px 0;
+}
+
+.campus-issue-details span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #526078;
+  font-size: 12px;
+}
+
+.campus-issue-details strong {
+  color: #929db0;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.campus-issue-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 17px;
+}
+
+.campus-issue-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #758197;
+  font-size: 12px;
+}
+
+.priority-low {
+  background: #eef1f5;
+  color: #657187;
+}
+
+.priority-medium {
+  background: #fff4df;
+  color: #a66a0b;
+}
+
+.priority-high {
+  background: #ffebe7;
+  color: #c34c35;
+}
+
+.priority-critical {
+  background: #ffe5e8;
+  color: #c52c45;
+}
+
+.campus-upvote-button {
+  background: #eef1ff;
+  color: #5369d8;
+  border: 1px solid #dce2ff;
+  border-radius: 8px;
+  padding: 9px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.campus-upvote-button:hover {
+  background: #dfe5ff;
+}
+
+.campus-upvote-button.upvoted {
+  background: #e6f7ed;
+  color: #25834c;
+  border-color: #c9ebd5;
+}
+
+@media (max-width: 900px) {
+  .campus-issues-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .campus-issue-card {
+    padding: 17px;
+  }
+
+  .campus-issue-header {
+    flex-direction: column;
+  }
+
+  .campus-issue-details {
+    gap: 18px;
+  }
+}
+.campus-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: #ffffff;
+  color: #5369d8;
+  border: 1px solid #e1e6f0;
+  border-radius: 8px;
+  padding: 10px 15px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 22px;
+  transition: all 0.2s ease;
+}
+
+.campus-back-button:hover {
+  background: #eef1ff;
+  border-color: #cbd4ff;
+  transform: translateX(-2px);
 }

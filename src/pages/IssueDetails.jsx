@@ -5,6 +5,7 @@ import IssueActivity from "../components/IssueActivity";
 function IssueDetails({ issueId, onBack }) {
   const [issue, setIssue] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [imageUrl, setImageUrl] = useState("");
 
   useEffect(() => {
     async function fetchIssue() {
@@ -18,6 +19,7 @@ function IssueDetails({ issueId, onBack }) {
           status,
           assigned_department,
           created_at,
+          image_path,
           profiles (
             full_name,
             email
@@ -29,8 +31,20 @@ function IssueDetails({ issueId, onBack }) {
       if (error) {
         console.error("Error fetching issue:", error.message);
       } else {
-        setIssue(data);
-      }
+  setIssue(data);
+
+  if (data.image_path) {
+    const { data: imageData, error: imageError } = await supabase.storage
+      .from("issue-images")
+      .createSignedUrl(data.image_path, 60 * 60);
+
+    if (imageError) {
+      console.error("Error loading issue image:", imageError.message);
+    } else {
+      setImageUrl(imageData.signedUrl);
+    }
+  }
+}
 
       setLoading(false);
     }
@@ -62,6 +76,12 @@ function IssueDetails({ issueId, onBack }) {
 
     <h3>Description</h3>
     <p>{issue.description}</p>
+    {imageUrl && (
+  <div className="issue-image">
+    <h3>Attached Image</h3>
+    <img src={imageUrl} alt="Issue attachment" />
+  </div>
+)}
     <IssueActivity issueId={issue.id} />
   </div>
 );

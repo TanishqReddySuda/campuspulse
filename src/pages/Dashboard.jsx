@@ -4,6 +4,9 @@ import { supabase } from "../lib/supabase";
 import ReportIssue from "./ReportIssue";
 import StudentIssueDetails from "./StudentIssueDetails";
 import CampusIssues from "./CampusIssues";
+import MyReports from "./MyReports";
+import Settings from "./Settings";
+import HelpSupport from "./HelpSupport";
 import {
   ClipboardList,
   Clock3,
@@ -27,24 +30,25 @@ function Dashboard({ session }) {
       const [issuesRefresh, setIssuesRefresh] = useState(0);
       const navigate = useNavigate();
       const location = useLocation();
-  useEffect(() => {
-    async function fetchProfile() {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("full_name, email, role")
-        .eq("id", session.user.id)
-        .single();
+useEffect(() => {
+  async function fetchProfile() {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("full_name, email, role")
+      .eq("id", session.user.id)
+      .single();
 
-      if (error) {
-        console.error("Error fetching profile:", error.message);
-        return;
-      }
-
-      setProfile(data);
+    if (error) {
+      console.error("Error fetching profile:", error.message);
+      setProfile({ error: true });
+      return;
     }
 
-    fetchProfile();
-  }, [session.user.id]);
+    setProfile(data);
+  }
+
+  fetchProfile();
+}, [session.user.id]);
     useEffect(() => {
     async function fetchIssues() {
       setIssuesLoading(true);
@@ -119,22 +123,50 @@ if (location.pathname === "/student/campus-issues") {
   );
 }
 
+if (location.pathname === "/student/report") {
   return (
     <div className="app-layout">
       <Sidebar profile={profile} />
       <main className="dashboard-main">
-        {location.pathname === "/student/report" && (
-          <ReportIssue
-            onCancel={() => navigate("/student")}
-            onSuccess={() => {
-              navigate("/student");
-              setIssuesRefresh((prev) => prev + 1);
-             }}
-           />
-          )}
+        <ReportIssue
+          onCancel={() => {
+            const previousPage = location.state?.from;
+            navigate(
+              previousPage && previousPage !== "/student/report"
+                ? previousPage
+                : "/student"
+            );
+          }}
+          onSuccess={() => {
+            setIssuesRefresh((prev) => prev + 1);
+            navigate("/student/reports");
+          }}
+        />
+      </main>
+    </div>
+  );
+}
+
+if (location.pathname === "/student/reports") {
+  return <MyReports session={session} />;
+}
+
+if (location.pathname === "/student/settings") {
+  return <Settings session={session} />;
+}
+
+if (location.pathname === "/student/help") {
+  return <HelpSupport session={session} />;
+}
+
+  return (
+    <div className="app-layout">
+      <Sidebar profile={profile} />
+      <main className="dashboard-main">
+       
         <header className="topbar">
           <div>
-            <p className="breadcrumb">Pages / Dashboard</p>
+            
             <h2>Dashboard</h2>
           </div>
 
@@ -146,7 +178,12 @@ if (location.pathname === "/student/campus-issues") {
 
         <section className="welcome-section">
           <div>
-            <h1>Welcome back, {profile?.full_name || "Student"}! 👋</h1>            <p>
+            <h1>
+              {profile?.error
+                 ? "Unable to load your profile"
+                 : `Welcome back, ${profile?.full_name || "Student"}! 👋`}
+            </h1>     
+                <p>
               Here's what's happening with your campus reports today.
             </p>
           </div>
@@ -189,7 +226,10 @@ if (location.pathname === "/student/campus-issues") {
               <p>Track the latest campus issues you've reported.</p>
             </div>
 
-            <button className="view-all-button">
+            <button
+              className="view-all-button"
+              onClick={() => navigate("/student/reports")}
+            >
               View all <ArrowUpRight size={15} />
             </button>
           </div>
@@ -245,7 +285,6 @@ if (location.pathname === "/student/campus-issues") {
                             >
                               {issue.title}
                             </button>
-                            <span>{issue.id}</span>
                           </div>
                         </div>
                       </td>
@@ -268,9 +307,7 @@ if (location.pathname === "/student/campus-issues") {
                         </span>
                       </td>
 
-                      <td>
-                        <button className="more-button">•••</button>
-                      </td>
+                      <td></td>
                     </tr>
                   );
                 })}

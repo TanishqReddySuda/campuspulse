@@ -7,6 +7,7 @@ import IssueActivity from "../components/IssueActivity";
 function StudentIssueDetails({ issueId, session, onBack }) {
   const [issue, setIssue] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [imageUrl, setImageUrl] = useState("");
 
   useEffect(() => {
     async function fetchIssue() {
@@ -19,17 +20,30 @@ function StudentIssueDetails({ issueId, session, onBack }) {
           category,
           status,
           assigned_department,
-          created_at
-        `)
+          created_at,
+          image_path
+       `)
         .eq("id", issueId)
         .eq("user_id", session.user.id)
         .single();
 
       if (error) {
         console.error("Error fetching issue:", error.message);
-      } else {
-        setIssue(data);
-      }
+} else {
+  setIssue(data);
+
+  if (data.image_path) {
+    const { data: imageData, error: imageError } = await supabase.storage
+      .from("issue-images")
+      .createSignedUrl(data.image_path, 60 * 60);
+
+    if (imageError) {
+      console.error("Error loading issue image:", imageError.message);
+    } else {
+      setImageUrl(imageData.signedUrl);
+    }
+  }
+}
 
       setLoading(false);
     }
@@ -59,6 +73,12 @@ function StudentIssueDetails({ issueId, session, onBack }) {
 
       <h3>Description</h3>
       <p>{issue.description}</p>
+      {imageUrl && (
+  <div className="issue-image">
+    <h3>Attached Image</h3>
+    <img src={imageUrl} alt="Issue attachment" />
+  </div>
+)}
       <IssueActivity issueId={issue.id} />
     </div>
   );

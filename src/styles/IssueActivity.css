@@ -1,0 +1,236 @@
+
+.issue-activity {
+  margin-top: 28px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+}
+
+.issue-activity h3 {
+  margin: 0 0 28px;
+  color: #172554;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.activity-snake {
+  display: flex;
+  flex-direction: column;
+  gap: 58px;
+  padding: 12px 8px;
+}
+
+.activity-row {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 28px;
+  position: relative;
+}
+
+.activity-row.reverse {
+  flex-direction: row-reverse;
+}
+.activity-snake-item {
+  flex: 0 0 calc((100% - 84px) / 4);
+  min-width: 0;
+  position: relative;
+}
+
+/* Activity cards */
+.activity-card {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  min-height: 205px;
+  padding: 20px 16px;
+  background: #f8fafc;
+  border: 1px solid #dbe3ef;
+  border-top: 4px solid #1e3a8a;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.activity-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+}
+
+.activity-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #dbeafe;
+  color: #1e40af;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.activity-card strong {
+  color: #172554;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.activity-card p {
+  margin: 0;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.activity-role {
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.activity-card .activity-change {
+  color: #334155;
+  font-size: 12px;
+}
+
+.activity-card small {
+  margin-top: auto;
+  padding-top: 8px;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Horizontal arrows between cards */
+.activity-snake-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -28px;
+  width: 28px;
+  border-top: 2px solid #64748b;
+}
+
+.activity-snake-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - 4px);
+  right: -28px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid #64748b;
+  border-right: 2px solid #64748b;
+  transform: rotate(45deg);
+}
+
+/* Reverse the arrow direction on alternating rows */
+.activity-row.reverse .activity-snake-item:not(:last-child)::after {
+  right: auto;
+  left: -28px;
+}
+
+.activity-row.reverse .activity-snake-item:not(:last-child)::before {
+  right: auto;
+  left: -28px;
+  transform: rotate(-135deg);
+}
+
+/* Turn the path down to the next row */
+.activity-row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  bottom: -58px;
+  height: 58px;
+  border-right: 2px solid #64748b;
+}
+
+.activity-row:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  right: 8px;
+  bottom: -58px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #64748b;
+  border-bottom: 2px solid #64748b;
+  transform: rotate(45deg);
+}
+
+.activity-row.reverse:not(:last-child)::after {
+  right: auto;
+  left: 12px;
+}
+
+.activity-row.reverse:not(:last-child)::before {
+  right: auto;
+  left: 8px;
+}
+
+/* Smaller screens */
+@media (max-width: 700px) {
+  .issue-activity {
+    padding: 18px 12px;
+  }
+
+  .activity-snake {
+    gap: 24px;
+    padding: 8px 4px;
+  }
+
+  .activity-row,
+  .activity-row.reverse {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .activity-card {
+    min-height: 170px;
+  }
+
+  .activity-snake-item:not(:last-child)::after {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: -24px;
+    width: 0;
+    height: 24px;
+    border-top: none;
+    border-left: 2px solid #64748b;
+  }
+
+  .activity-snake-item:not(:last-child)::before {
+    top: auto;
+    right: auto;
+    left: calc(50% - 4px);
+    bottom: -24px;
+    transform: rotate(135deg);
+  }
+
+  .activity-row.reverse .activity-snake-item:not(:last-child)::after {
+    left: 50%;
+  }
+
+  .activity-row.reverse .activity-snake-item:not(:last-child)::before {
+    left: calc(50% - 4px);
+    transform: rotate(135deg);
+  }
+
+  .activity-row:not(:last-child)::after,
+  .activity-row:not(:last-child)::before {
+    display: none;
+  }
+}

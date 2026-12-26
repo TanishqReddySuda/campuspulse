@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import "../styles/IssueActivity.css";
 
 function IssueActivity({ issueId }) {
   const [activities, setActivities] = useState([]);
@@ -10,14 +11,16 @@ function IssueActivity({ issueId }) {
     async function fetchActivity() {
       const { data, error } = await supabase
         .from("issue_activity")
-        .select("id, action, old_value, new_value, created_at, performed_by_name, performed_by_role")        .eq("issue_id", issueId)
-        .order("created_at", { ascending: false });
+        .select(
+          "id, action, old_value, new_value, created_at, performed_by_name, performed_by_role"
+        )
+        .eq("issue_id", issueId)
+        .order("created_at", { ascending: true });
 
       if (error) {
         console.error("Activity fetch error:", error);
       } else {
-        console.log("Student activity data:", data);
-        setActivities(data);
+        setActivities(data || []);
       }
 
       setLoading(false);
@@ -35,34 +38,68 @@ function IssueActivity({ issueId }) {
       {activities.length === 0 ? (
         <p>No activity recorded yet.</p>
       ) : (
-        <div className="activity-list">
-          {activities.map((activity) => (
-            <div className="activity-item" key={activity.id}>
-              <div className="activity-dot"></div>
+       <div className="activity-snake">
+  {Array.from(
+    { length: Math.ceil(activities.length / 4) },
+    (_, rowIndex) => {
+      const rowActivities = activities.slice(
+        rowIndex * 4,
+        rowIndex * 4 + 4
+      );
 
-              <div className="activity-content">
-                <strong>{activity.action}</strong>
-                <p>
-                   By: {activity.performed_by_name || "Unknown"} 
-                   {activity.performed_by_role &&
-                     `(${activity.performed_by_role})`}
-                </p>
+      return (
+        <div
+          className={`activity-row ${
+            rowIndex % 2 === 1 ? "reverse" : ""
+          }`}
+          key={rowIndex}
+        >
+          {rowActivities.map((activity, index) => {
+            const activityIndex = rowIndex * 4 + index;
 
-                {activity.old_value && (
-                  <p>From: {activity.old_value}</p>
-                )}
+            return (
+              <div className="activity-snake-item" key={activity.id}>
+                <div className="activity-card">
+                  <span className="activity-number">
+                    {String(activityIndex + 1).padStart(2, "0")}
+                  </span>
 
-                {activity.new_value && (
-                  <p>To: {activity.new_value}</p>
-                )}
+                  <strong>{activity.action}</strong>
 
-                <small>
-                  {new Date(activity.created_at).toLocaleString("en-IN")}
-                </small>
+                  <p>
+                    By: {activity.performed_by_name || "Unknown"}
+                  </p>
+
+                  {activity.performed_by_role && (
+                    <span className="activity-role">
+                      {activity.performed_by_role}
+                    </span>
+                  )}
+
+                  {activity.old_value && (
+                    <p className="activity-change">
+                      From: {activity.old_value}
+                    </p>
+                  )}
+
+                  {activity.new_value && (
+                    <p className="activity-change">
+                      To: {activity.new_value}
+                    </p>
+                  )}
+
+                  <small>
+                    {new Date(activity.created_at).toLocaleString("en-IN")}
+                  </small>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
+      );
+    }
+  )}
+</div>
       )}
     </section>
   );

@@ -122,3 +122,55 @@
   object-fit: contain;
   border-radius: 6px;
 }
+.duplicate-warning {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid #f0c36d;
+  border-left: 4px solid #d99a27;
+  border-radius: 10px;
+  background: #fffbeb;
+}
+
+.duplicate-warning h3 {
+  margin: 0 0 8px;
+  color: #92400e;
+  font-size: 16px;
+}
+
+.duplicate-warning > p {
+  margin: 0 0 14px;
+  color: #78350f;
+  font-size: 13px;
+}
+
+.duplicate-issue-card {
+  padding: 13px;
+  margin-top: 10px;
+  border: 1px solid #f1d9a5;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.duplicate-issue-card strong {
+  display: block;
+  color: #172554;
+  font-size: 14px;
+}
+
+.duplicate-issue-card span {
+  display: block;
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.duplicate-issue-card p {
+  margin: 9px 0;
+  color: #475569;
+  font-size: 13px;
+}
+
+.duplicate-issue-card small {
+  color: #92400e;
+  font-weight: 600;
+}

@@ -104,13 +104,19 @@ function Sidebar({ profile }) {
       </div>
 
       <div className="sidebar-footer">
-        <div className="user-avatar">
-            {profile?.full_name?.charAt(0).toUpperCase() || "S"}
-</div>
-        <div className="user-details">
-           <strong>{profile?.full_name || "Student"}</strong>
-          <span>{profile?.email || "Student Account"}</span>
-        </div>
+        <button
+  className="sidebar-profile-button"
+  onClick={() => window.location.assign("/student/profile")}
+  title="My Profile"
+>
+  <div className="user-avatar">
+    {profile?.full_name?.charAt(0).toUpperCase() || "S"}
+  </div>
+  <div className="user-details">
+    <strong>{profile?.full_name || "Student"}</strong>
+    <span>{profile?.email || "Student Account"}</span>
+  </div>
+</button>
         <button
     className="logout-button"
     onClick={handleLogout}

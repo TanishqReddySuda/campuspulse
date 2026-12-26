@@ -3,6 +3,26 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import "../styles/ReportIssue.css";
 
+function getTextSimilarity(textA, textB) {
+  const normalize = (text) =>
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((word) => word.length > 2);
+
+  const wordsA = new Set(normalize(textA));
+  const wordsB = new Set(normalize(textB));
+
+  if (wordsA.size === 0 || wordsB.size === 0) return 0;
+
+  const commonWords = [...wordsA].filter((word) =>
+    wordsB.has(word)
+  );
+
+  return (2 * commonWords.length) / (wordsA.size + wordsB.size);
+}
+
 function ReportIssue({ onCancel, onSuccess }) {
   const [title, setTitle] = useState(() => {
   const draft = JSON.parse(
@@ -28,6 +48,8 @@ const [category, setCategory] = useState(() => {
   const [message, setMessage] = useState("");
   const [image, setImage] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
+  const [possibleDuplicates, setPossibleDuplicates] = useState([]);
+  const [duplicateCheckComplete, setDuplicateCheckComplete] = useState(false);
 
   useEffect(() => {
   sessionStorage.setItem(
@@ -80,6 +102,47 @@ function handleImageChange(e) {
 
     if (userError) throw userError;
     if (!user) throw new Error("Please log in again.");
+    if (!duplicateCheckComplete) {
+  const { data: existingIssues, error: feedError } =
+    await supabase.rpc("get_campus_issue_feed");
+
+  if (feedError) throw feedError;
+
+  const matches = (existingIssues || [])
+    .filter((issue) => {
+      const status = issue.status?.toLowerCase();
+
+      if (status === "resolved" || status === "closed") {
+        return false;
+      }
+
+      if (issue.category !== category) return false;
+
+      const similarity = getTextSimilarity(
+        `${trimmedTitle} ${trimmedDescription}`,
+        `${issue.title} ${issue.description}`
+      );
+
+      return similarity >= 0.3;
+    })
+    .map((issue) => ({
+      ...issue,
+      similarity: getTextSimilarity(
+        `${trimmedTitle} ${trimmedDescription}`,
+        `${issue.title} ${issue.description}`
+      ),
+    }))
+    .sort((a, b) => b.similarity - a.similarity)
+    .slice(0, 3);
+
+  if (matches.length > 0) {
+    setPossibleDuplicates(matches);
+    setDuplicateCheckComplete(true);
+    return;
+  }
+
+  setDuplicateCheckComplete(true);
+}
 
 const { data: issue, error } = await supabase
   .from("issues")
@@ -142,7 +205,11 @@ if (image) {
         <input
           type="text"
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => {
+  setTitle(e.target.value);
+  setPossibleDuplicates([]);
+  setDuplicateCheckComplete(false);
+}}
           placeholder="Briefly describe the issue"
           maxLength={100}
           required
@@ -151,7 +218,11 @@ if (image) {
         <label>Category</label>
         <select
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
+          onChange={(e) => {
+  setCategory(e.target.value);
+  setPossibleDuplicates([]);
+  setDuplicateCheckComplete(false);
+}}
         >
           <option>Electrical</option>
           <option>Internet</option>
@@ -165,7 +236,11 @@ if (image) {
         <label>Description</label>
         <textarea
           value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          onChange={(e) => {
+  setDescription(e.target.value);
+  setPossibleDuplicates([]);
+  setDuplicateCheckComplete(false);
+}}
           placeholder="Explain the issue and its location..."
           rows={5}
           maxLength={2000}
@@ -185,10 +260,35 @@ if (image) {
   </div>
 )}
 
+{possibleDuplicates.length > 0 && (
+  <div className="duplicate-warning">
+    <h3>⚠️ Similar reports already exist</h3>
+    <p>
+      We found reports that may describe the same issue.
+      Please review them before continuing.
+    </p>
+
+    {possibleDuplicates.map((issue) => (
+      <div className="duplicate-issue-card" key={issue.id}>
+        <strong>{issue.title}</strong>
+        <span>{issue.category} · {issue.status}</span>
+        <p>{issue.description}</p>
+        <small>
+          {Math.round(issue.similarity * 100)}% text similarity
+        </small>
+      </div>
+    ))}
+  </div>
+)}
+
         {message && <p role="alert">{message}</p>}
 
         <button type="submit" disabled={loading}>
-          {loading ? "Submitting..." : "Submit Report"}
+          {loading
+  ? "Checking / Submitting..."
+  : possibleDuplicates.length > 0
+    ? "Submit Anyway"
+    : "Submit Report"}
         </button>
 
         <button

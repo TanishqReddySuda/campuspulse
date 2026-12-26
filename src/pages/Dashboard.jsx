@@ -7,6 +7,7 @@ import CampusIssues from "./CampusIssues";
 import MyReports from "./MyReports";
 import Settings from "./Settings";
 import HelpSupport from "./HelpSupport";
+import StudentProfile from "../components/StudentProfile";
 
 import {
   ClipboardList,
@@ -223,6 +224,10 @@ if (location.pathname === "/student/campus-issues") {
   );
 }
 
+if (location.pathname === "/student/profile") {
+  return <StudentProfile session={session} />;
+}
+
 if (location.pathname === "/student/report") {
   return (
     <div className="app-layout">
@@ -292,7 +297,13 @@ if (location.pathname === "/student/help") {
     )}
   </button>
 
-  <div className="topbar-avatar">T</div>
+  <button
+  className="topbar-avatar"
+  onClick={() => navigate("/student/profile")}
+  title="My Profile"
+>
+  {(profile?.full_name || "S").charAt(0).toUpperCase()}
+</button>
 </div>
         </header>
         {notificationsOpen && (

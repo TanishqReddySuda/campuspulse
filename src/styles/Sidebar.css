@@ -180,3 +180,29 @@
     display: none;
   }
 }
+.sidebar-profile-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.sidebar-profile-button:hover .user-details strong {
+  color: #93b4ff;
+}
+
+.sidebar-profile-button:hover .user-avatar {
+  opacity: 0.85;
+}
+
+.sidebar-profile-button .user-details {
+  min-width: 0;
+}

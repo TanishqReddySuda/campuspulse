@@ -1,0 +1,158 @@
+.issue-details {
+  min-height: 100vh;
+  padding: 40px;
+  background: #f5f7fb;
+  color: #17243b;
+}
+
+.issue-details > button {
+  padding: 10px 16px;
+  margin-bottom: 28px;
+  border: none;
+  border-radius: 8px;
+  background: #17243b;
+  color: white;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.issue-details > button:hover {
+  background: #29364d;
+}
+
+.issue-details h1 {
+  font-size: 26px;
+  margin-bottom: 25px;
+}
+
+.issue-details > p {
+  background: white;
+  padding: 16px 20px;
+  border: 1px solid #e9edf4;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.issue-details h3 {
+  margin: 28px 0 12px;
+  font-size: 18px;
+}
+
+.issue-details h3 + p {
+  background: white;
+  padding: 22px;
+  border: 1px solid #e9edf4;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 600px) {
+  .issue-details {
+    padding: 22px 16px;
+  }
+
+  .issue-details h1 {
+    font-size: 21px;
+  }
+}
+.issue-image {
+  margin-top: 24px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e9edf4;
+  border-radius: 10px;
+}
+
+.issue-image h3 {
+  margin: 0 0 14px;
+}
+
+.issue-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.priority-decision-panel {
+  margin: 28px 0;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.priority-decision-panel h3 {
+  margin: 0 0 18px;
+  color: #17243b;
+  font-size: 20px;
+}
+
+.priority-decision-panel > p {
+  margin: 12px 0;
+  color: #475569;
+  font-size: 14px;
+}
+
+.priority-decision-panel label {
+  display: block;
+  margin: 20px 0 8px;
+  color: #17243b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.priority-decision-panel select {
+  width: 100%;
+  max-width: 260px;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #17243b;
+  font-size: 14px;
+}
+
+.priority-decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.priority-decision-actions button {
+  padding: 11px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #17243b;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.priority-decision-actions button:first-child {
+  background: #15803d;
+}
+
+.priority-decision-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .priority-decision-panel {
+    padding: 18px;
+  }
+
+  .priority-decision-actions {
+    flex-direction: column;
+  }
+
+  .priority-decision-actions button {
+    width: 100%;
+  }
+}

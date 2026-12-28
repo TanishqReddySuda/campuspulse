@@ -7,13 +7,14 @@ function HelpSupport({ session }) {
   const [profile, setProfile] = useState(null);
 
   useEffect(() => {
+    let cancelled = false;
     async function fetchProfile() {
       const { data, error } = await supabase
         .from("profiles")
         .select("full_name, email, role")
         .eq("id", session.user.id)
         .single();
-
+      if (cancelled) return;
       if (error) {
         console.error("Profile fetch failed:", error);
       } else {
@@ -22,6 +23,9 @@ function HelpSupport({ session }) {
     }
 
     fetchProfile();
+    return () => {
+  cancelled = true;
+};
   }, [session.user.id]);
 
   return (

@@ -23,27 +23,26 @@ function getTextSimilarity(textA, textB) {
   return (2 * commonWords.length) / (wordsA.size + wordsB.size);
 }
 
+function getSavedDraft() {
+  try {
+    return JSON.parse(
+      sessionStorage.getItem("campuspulse-report-draft") || "{}"
+    );
+  } catch {
+    return {};
+  }
+}
+
 function ReportIssue({ onCancel, onSuccess }) {
-  const [title, setTitle] = useState(() => {
-  const draft = JSON.parse(
-    sessionStorage.getItem("campuspulse-report-draft") || "{}"
-  );
-  return draft.title || "";
-});
+ const [title, setTitle] = useState(() => getSavedDraft().title || "");
 
-const [description, setDescription] = useState(() => {
-  const draft = JSON.parse(
-    sessionStorage.getItem("campuspulse-report-draft") || "{}"
-  );
-  return draft.description || "";
-});
+const [description, setDescription] = useState(
+  () => getSavedDraft().description || ""
+);
 
-const [category, setCategory] = useState(() => {
-  const draft = JSON.parse(
-    sessionStorage.getItem("campuspulse-report-draft") || "{}"
-  );
-  return draft.category || "Electrical";
-});
+const [category, setCategory] = useState(
+  () => getSavedDraft().category || "Electrical"
+);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [image, setImage] = useState(null);
@@ -58,6 +57,14 @@ const [category, setCategory] = useState(() => {
   );
 }, [title, description, category]);
 
+useEffect(() => {
+  return () => {
+    if (imagePreview) {
+      URL.revokeObjectURL(imagePreview);
+    }
+  };
+}, [imagePreview]);
+
 function handleImageChange(e) {
   const file = e.target.files[0];
 
@@ -65,17 +72,20 @@ function handleImageChange(e) {
 
   const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
-  if (!allowedTypes.includes(file.type)) {
-    setMessage("Please select a JPG, PNG, or WebP image.");
-    e.target.value = "";
-    return;
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    setMessage("Image size must be less than 5 MB.");
-    e.target.value = "";
-    return;
-  }
+ if (!allowedTypes.includes(file.type)) {
+  setImage(null);
+  setImagePreview("");
+  setMessage("Please select a JPG, PNG, or WebP image.");
+  e.target.value = "";
+  return;
+}
+if (file.size > 5 * 1024 * 1024) {
+  setImage(null);
+  setImagePreview("");
+  setMessage("Image size must be less than 5 MB.");
+  e.target.value = "";
+  return;
+}
 
   setMessage("");
   setImage(file);
@@ -95,7 +105,7 @@ function handleImageChange(e) {
 
   setLoading(true);
   setMessage("");
-
+  let createdIssueId = null;
   try {
     const { data: { user }, error: userError } =
       await supabase.auth.getUser();
@@ -156,6 +166,7 @@ const { data: issue, error } = await supabase
   .single();
 
 if (error) throw error;
+createdIssueId = issue.id;
 
 if (image) {
   const fileExtension = image.name.split(".").pop().toLowerCase();
@@ -187,9 +198,17 @@ if (image) {
 
     sessionStorage.removeItem("campuspulse-report-draft");
     onSuccess();
-  } catch (error) {
+ } catch (error) {
+  if (createdIssueId) {
+    setMessage(
+      "Your report was created, but an additional step failed. " +
+      "Please check My Reports before submitting again. " +
+      `Details: ${error.message}`
+    );
+  } else {
     setMessage(error.message);
-  } finally {
+  }
+} finally {
     setLoading(false);
   }
 }
@@ -205,6 +224,7 @@ if (image) {
         <input
           type="text"
           value={title}
+          disabled={loading}
           onChange={(e) => {
   setTitle(e.target.value);
   setPossibleDuplicates([]);
@@ -218,6 +238,7 @@ if (image) {
         <label>Category</label>
         <select
           value={category}
+          disabled={loading}
           onChange={(e) => {
   setCategory(e.target.value);
   setPossibleDuplicates([]);
@@ -236,6 +257,7 @@ if (image) {
         <label>Description</label>
         <textarea
           value={description}
+          disabled={loading}
           onChange={(e) => {
   setDescription(e.target.value);
   setPossibleDuplicates([]);
@@ -250,6 +272,7 @@ if (image) {
         <label>Attach Image (Optional)</label>
 <input
   type="file"
+  disabled={loading}
   accept="image/jpeg,image/png,image/webp"
   onChange={handleImageChange}
 />
@@ -293,6 +316,7 @@ if (image) {
 
         <button
           type="button"
+          disabled={loading}
           onClick={() => {
              sessionStorage.removeItem("campuspulse-report-draft");
              onCancel();

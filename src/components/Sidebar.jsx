@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from "react-router-dom";import {
+import { NavLink, useLocation, useNavigate } from "react-router-dom";import {
   LayoutDashboard,
   ClipboardList,
   PlusCircle,
@@ -13,6 +13,7 @@ import "../styles/Sidebar.css";
 
 function Sidebar({ profile }) {
   const location = useLocation();
+  const navigate = useNavigate();
   async function handleLogout() {
     const { error } = await supabase.auth.signOut();
 
@@ -106,7 +107,7 @@ function Sidebar({ profile }) {
       <div className="sidebar-footer">
         <button
   className="sidebar-profile-button"
-  onClick={() => window.location.assign("/student/profile")}
+  onClick={() => navigate("/student/profile")}
   title="My Profile"
 >
   <div className="user-avatar">

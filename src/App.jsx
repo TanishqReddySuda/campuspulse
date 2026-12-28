@@ -11,12 +11,21 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
+  const [profileError, setProfileError] = useState("");
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
+   supabase.auth.getSession()
+  .then(({ data, error }) => {
+    if (error) throw error;
+    setSession(data.session);
+  })
+  .catch((error) => {
+    console.error("Error fetching session:", error.message);
+    setSession(null);
+  })
+  .finally(() => {
+    setLoading(false);
+  });
 
     const {
       data: { subscription },
@@ -28,32 +37,40 @@ function App() {
   }, []);
 
   useEffect(() => {
-    async function fetchProfile() {
-      if (!session) {
-        setProfile(null);
-        setProfileLoading(false);
-        return;
-      }
+    let cancelled = false;
+   async function fetchProfile() {
+  if (!session) {
+    setProfile(null);
+    setProfileError("");
+    setProfileLoading(false);
+    return;
+  }
 
-      setProfileLoading(true);
+  setProfileLoading(true);
+  setProfileError("");
 
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("full_name, email, role")
-        .eq("id", session.user.id)
-        .single();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("full_name, email, role")
+    .eq("id", session.user.id)
+    .single();
+  if (cancelled) return;
+  if (error) {
+    console.error("Error fetching profile:", error.message);
+    setProfile(null);
+    setProfileError("Unable to load your profile. Please try again.");
+  } else {
+    setProfile(data);
+  }
 
-      if (error) {
-        console.error("Error fetching profile:", error.message);
-        setProfile(null);
-      } else {
-        setProfile(data);
-      }
+  setProfileLoading(false);
+}
 
-      setProfileLoading(false);
-    }
+fetchProfile();
 
-    fetchProfile();
+return () => {
+  cancelled = true;
+};
   }, [session]);
 
   if (loading) {
@@ -64,9 +81,20 @@ function App() {
     return <Auth />;
   }
 
-  if (profileLoading || !profile) {
-    return <p>Loading your profile...</p>;
-  }
+ if (profileLoading) {
+  return <p>Loading your profile...</p>;
+}
+
+if (profileError || !profile) {
+  return (
+    <div>
+      <p>{profileError || "Your profile could not be found."}</p>
+      <button onClick={() => window.location.reload()}>
+        Retry
+      </button>
+    </div>
+  );
+}
 
   return (
     <Routes>

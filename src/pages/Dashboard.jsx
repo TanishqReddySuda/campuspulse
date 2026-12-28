@@ -32,6 +32,7 @@ function Dashboard({ session }) {
       const [profile, setProfile] = useState(null);
       const [issuesRefresh, setIssuesRefresh] = useState(0);
       const [notifications, setNotifications] = useState([]);
+      const [unreadCount, setUnreadCount] = useState(0);
       const [notificationsOpen, setNotificationsOpen] = useState(false);
       const notificationBellRef = useRef(null);
       const notificationDropdownRef = useRef(null);
@@ -104,6 +105,8 @@ useEffect(() => {
  }, [session.user.id, issuesRefresh]);
 
 useEffect(() => {
+  let cancelled = false;
+
   async function fetchNotifications() {
     const { data, error } = await supabase
       .from("notifications")
@@ -112,15 +115,54 @@ useEffect(() => {
       .order("created_at", { ascending: false })
       .limit(10);
 
+    if (cancelled) return;
+
     if (error) {
       console.error("Error fetching notifications:", error.message);
       return;
     }
 
-    setNotifications(data || []);
+    setNotifications((prev) => {
+      const existingIds = new Set(prev.map((item) => item.id));
+
+      const merged = [
+        ...prev,
+        ...(data || []).filter((item) => !existingIds.has(item.id)),
+      ];
+
+      return merged
+        .sort(
+          (a, b) =>
+            new Date(b.created_at) - new Date(a.created_at)
+        )
+        .slice(0, 10);
+    });
   }
 
   fetchNotifications();
+
+  return () => {
+    cancelled = true;
+  };
+}, [session.user.id]);
+
+useEffect(() => {
+  async function fetchUnreadCount() {
+    const { count, error } = await supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", session.user.id)
+      .eq("is_read", false);
+
+    if (error) {
+      console.error("Error fetching unread count:", error.message);
+      return;
+    }
+
+    setUnreadCount(count || 0);
+  }
+
+  fetchUnreadCount();
 }, [session.user.id]);
 
 useEffect(() => {
@@ -135,10 +177,26 @@ useEffect(() => {
         filter: `user_id=eq.${session.user.id}`,
       },
       (payload) => {
-        setNotifications((prev) =>
-          [payload.new, ...prev].slice(0, 10)
-        );
-      }
+  setNotifications((prev) =>
+    [payload.new, ...prev].slice(0, 10)
+  );
+
+  if (!payload.new.is_read) {
+    supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", session.user.id)
+      .eq("is_read", false)
+      .then(({ count, error }) => {
+        if (error) {
+          console.error("Error refreshing unread count:", error.message);
+          return;
+        }
+
+        setUnreadCount(count || 0);
+      });
+  }
+}
     )
     .subscribe();
 
@@ -147,9 +205,7 @@ useEffect(() => {
   };
 }, [session.user.id]);
 
-const unreadCount = notifications.filter(
-  (notification) => !notification.is_read
-).length;
+
 
 async function markAsRead(notificationId) {
   const { error } = await supabase.rpc("mark_notification_read", {
@@ -168,6 +224,7 @@ async function markAsRead(notificationId) {
         : notification
     )
   );
+  setUnreadCount((prev) => Math.max(0, prev - 1));
 }
 
     const statistics = [

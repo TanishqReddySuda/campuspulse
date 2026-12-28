@@ -25,6 +25,7 @@ function StudentProfile({ session }) {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
+    let cancelled = false;
     async function fetchProfile() {
       const { data, error } = await supabase
         .from("profiles")
@@ -33,7 +34,7 @@ function StudentProfile({ session }) {
         )
         .eq("id", session.user.id)
         .single();
-
+      if (cancelled) return;
       if (error) {
         console.error("Profile fetch error:", error.message);
         setMessage("Unable to load profile.");
@@ -56,6 +57,9 @@ function StudentProfile({ session }) {
     }
 
     fetchProfile();
+    return () => {
+  cancelled = true;
+};
   }, [session.user.id]);
 
   function handleChange(event) {

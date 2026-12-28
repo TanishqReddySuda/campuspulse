@@ -10,13 +10,14 @@ function CampusIssues({ session, onBack }) {
   const [profile, setProfile] = useState(null);
 
   useEffect(() => {
+    let cancelled = false;
   async function fetchProfile() {
     const { data, error } = await supabase
       .from("profiles")
       .select("full_name, email, role")
       .eq("id", session.user.id)
       .single();
-
+    if (cancelled) return;
     if (error) {
       console.error("Error fetching profile:", error.message);
       return;
@@ -26,6 +27,9 @@ function CampusIssues({ session, onBack }) {
   }
 
   fetchProfile();
+  return () => {
+  cancelled = true;
+};
 }, [session.user.id]);
 
   async function handleUpvote(issue) {
@@ -66,6 +70,7 @@ function CampusIssues({ session, onBack }) {
 }
 
   useEffect(() => {
+    let cancelled = false;
     async function fetchCampusIssues() {
       setLoading(true);
       setErrorMessage("");
@@ -73,7 +78,7 @@ function CampusIssues({ session, onBack }) {
       const { data, error } = await supabase.rpc(
         "get_campus_issue_feed"
       );
-
+      if (cancelled) return;
       if (error) {
         console.error("Campus feed error:", error.message);
         setErrorMessage("Unable to load campus issues.");
@@ -84,9 +89,12 @@ function CampusIssues({ session, onBack }) {
       setLoading(false);
     }
 
-    fetchCampusIssues();
-  }, [session.user.id]);
+       fetchCampusIssues();
 
+    return () => {
+      cancelled = true;
+    };
+  }, [session.user.id]);
 
 return (
   <div className="app-layout">

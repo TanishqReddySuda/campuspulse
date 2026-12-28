@@ -12,13 +12,14 @@ function Settings({ session }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let cancelled = false;
     async function fetchProfile() {
       const { data, error } = await supabase
         .from("profiles")
         .select("full_name, email, role")
         .eq("id", session.user.id)
         .single();
-
+      if (cancelled) return;
       if (error) {
         setError("Unable to load your profile.");
         console.error(error);
@@ -31,6 +32,9 @@ function Settings({ session }) {
     }
 
     fetchProfile();
+    return () => {
+  cancelled = true;
+};
   }, [session.user.id]);
 
   async function handleSave(event) {

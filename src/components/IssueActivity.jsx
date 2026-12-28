@@ -8,6 +8,9 @@ function IssueActivity({ issueId }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setActivities([]);
     async function fetchActivity() {
       const { data, error } = await supabase
         .from("issue_activity")
@@ -16,7 +19,7 @@ function IssueActivity({ issueId }) {
         )
         .eq("issue_id", issueId)
         .order("created_at", { ascending: true });
-
+      if (cancelled) return;
       if (error) {
         console.error("Activity fetch error:", error);
       } else {
@@ -27,6 +30,10 @@ function IssueActivity({ issueId }) {
     }
 
     fetchActivity();
+
+    return () => {
+      cancelled = true;
+    };
   }, [issueId]);
 
   if (loading) return <p>Loading activity...</p>;

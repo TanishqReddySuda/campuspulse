@@ -13,6 +13,7 @@ function MyReports({ session }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let cancelled = false;
     async function fetchMyReports() {
       setLoading(true);
       setError("");
@@ -35,6 +36,8 @@ function MyReports({ session }) {
           .order("created_at", { ascending: false }),
       ]);
 
+      if (cancelled) return;
+
       if (profileResult.error) {
         console.error(profileResult.error);
       } else {
@@ -52,6 +55,10 @@ function MyReports({ session }) {
     }
 
     fetchMyReports();
+
+    return () => {
+      cancelled = true;
+    };
   }, [session.user.id]);
 
   function formatDate(date) {

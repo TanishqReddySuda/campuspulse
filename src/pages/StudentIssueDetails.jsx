@@ -10,6 +10,10 @@ function StudentIssueDetails({ issueId, session, onBack }) {
   const [imageUrl, setImageUrl] = useState("");
 
   useEffect(() => {
+    setLoading(true);
+    setIssue(null);
+    setImageUrl("");
+    let cancelled = false;
     async function fetchIssue() {
       const { data, error } = await supabase
         .from("issues")
@@ -26,7 +30,7 @@ function StudentIssueDetails({ issueId, session, onBack }) {
         .eq("id", issueId)
         .eq("user_id", session.user.id)
         .single();
-
+      if (cancelled) return;
       if (error) {
         console.error("Error fetching issue:", error.message);
 } else {
@@ -36,7 +40,7 @@ function StudentIssueDetails({ issueId, session, onBack }) {
     const { data: imageData, error: imageError } = await supabase.storage
       .from("issue-images")
       .createSignedUrl(data.image_path, 60 * 60);
-
+    if (cancelled) return;
     if (imageError) {
       console.error("Error loading issue image:", imageError.message);
     } else {
@@ -49,6 +53,10 @@ function StudentIssueDetails({ issueId, session, onBack }) {
     }
 
     fetchIssue();
+
+    return () => {
+      cancelled = true;
+    };
   }, [issueId, session.user.id]);
 
   if (loading) return <p>Loading issue...</p>;
